@@ -6,6 +6,7 @@ import CalendarPage from './pages/CalendarPage.jsx';
 import Landing from './pages/Landing.jsx';
 import Learn from './pages/Learn.jsx';
 import { readLastVisit, saveLastVisit } from './lastVisit.js';
+import { useTitle } from './useTitle.js';
 import Privacy from './pages/Privacy.jsx';
 import QuestionPage from './pages/QuestionPage.jsx';
 import { Forgot, Reset } from './pages/Reset.jsx';
@@ -20,6 +21,11 @@ export const useRoz = () => useContext(Ctx);
 
 export function Problem({ error, retry }) {
   return <div className="problem" role="alert"><p>{error.message ?? error}</p>{retry && <button className="btn btn-line" onClick={retry}>Try again</button>}</div>;
+}
+
+export function NotFound({ what = 'page', to = '/', link = 'Go to the home page' }) {
+  useTitle('Not found');
+  return <div className="empty"><h1>This {what} does not exist</h1><Link className="btn btn-main" to={to}>{link}</Link></div>;
 }
 
 export const Loading = () => <p className="loading" role="status">Loading…</p>;
@@ -130,7 +136,7 @@ export default function App() {
           <Route path="/revise" element={<Revise />} />
           <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/settings" element={<Settings />} />
-          <Route path="*" element={<div className="empty"><h1>This page does not exist</h1><p>The link may be incorrect or out of date.</p><Link className="btn btn-main" to="/">Go to the home page</Link></div>} />
+          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </Ctx>

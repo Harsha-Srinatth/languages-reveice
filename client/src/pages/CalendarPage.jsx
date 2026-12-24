@@ -23,15 +23,15 @@ export default function CalendarPage() {
   return (
     <>
       <div className="page-head">
-        <h1>{streak.current ? `${plural(streak.current, 'day')} in a row` : 'No current streak'}</h1>
-        <p>{streak.doneToday ? 'Today is complete.' : streak.current ? 'Complete one subject today to keep your streak.' : 'Complete one subject today to start a streak.'}</p>
+        <h1>{streak.current ? `${plural(streak.current, 'day')} in a row` : streak.best ? 'Start a new streak' : 'No streak yet'}</h1>
+        <p>{streak.doneToday ? 'Today is complete.' : streak.current ? 'Finish one subject today to keep it.' : 'Finish one subject today to begin.'}</p>
       </div>
       <div className="calendar">
         <section className="sheet month">
           <div className="month-head">
-            <button type="button" className="btn btn-line" onClick={() => setMonth(first(addDays(start, -1)))} aria-label="Previous month">Back</button>
+            <button type="button" className="btn btn-line" onClick={() => setMonth(first(addDays(start, -1)))} aria-label="Previous month"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.500 4 6.500 10l6 6" /></svg></button>
             <h2 aria-live="polite">{monthName(start)}</h2>
-            <button type="button" className="btn btn-line" disabled={next > today} onClick={() => setMonth(next)} aria-label="Next month">Next</button>
+            <button type="button" className="btn btn-line" disabled={next > today} onClick={() => setMonth(next)} aria-label="Next month"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.500 4 6 6-6 6" /></svg></button>
           </div>
           <ul className="month-grid">
             {NAMES.map((n, i) => <li key={n} className={`month-name ${i === 0 ? 'is-sunday' : ''}`} aria-hidden="true">{n}</li>)}
@@ -46,7 +46,7 @@ export default function CalendarPage() {
         <dl className="figures">
           <div><dt>Longest streak</dt><dd>{plural(streak.best, 'day')}</dd></div>
           <div><dt>This month</dt><dd>{plural(count, 'day')}</dd></div>
-          <div><dt>All time</dt><dd>{plural(streak.total, 'day')}</dd></div>
+          <div><dt>Total</dt><dd>{plural(streak.total, 'day')}</dd></div>
         </dl>
       </div>
     </>

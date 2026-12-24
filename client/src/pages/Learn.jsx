@@ -36,10 +36,10 @@ function Finished({ set, date, streak }) {
       <Pad date={date} next={tomorrow}><Week today={date} days={streak.days} drawToday /></Pad>
       <div>
         <h1>{weekday(date)} complete</h1>
-        <p>You completed {set.name}{set.mode === 'learn' ? `, day ${set.day}` : ' revision'}. Current streak: {plural(streak.current, 'day')}.</p>
-        <p>{set.mode === 'learn' && set.day >= set.totalDays ? `You have completed every day of ${set.name}. From tomorrow, you will revise three questions a day.` : `The next ${set.name} questions open on ${weekday(tomorrow)}.`}</p>
+        <p>{set.name}{set.mode === 'learn' ? `, day ${set.day}` : ' revision'} done. Streak: {plural(streak.current, 'day')}.</p>
+        <p>{set.mode === 'learn' && set.day >= set.totalDays ? `You finished every day of ${set.name}. Daily revision starts on ${weekday(tomorrow)}.` : `New questions open on ${weekday(tomorrow)}.`}</p>
         <div className="finished-links">
-          {others.map((s) => <Link key={s.id} className="btn btn-main" to={`/learn/${s.id}`}>Continue with {s.name}</Link>)}
+          {others.map((s) => <Link key={s.id} className="btn btn-main" to={`/learn/${s.id}`}>Next: {s.name}</Link>)}
           <Link className="btn btn-line" to="/today">Back to today</Link>
         </div>
         {user.guest ? <SaveProgress /> : streak.total <= 3 && <p><Link to="/settings">Set a daily reminder</Link></p>}
@@ -67,8 +67,8 @@ function Session({ set, date, onNewDay }) {
   return (
     <div className="learn">
       <div className="learn-top">
-        <Link to="/today">Back to today</Link>
-        <span>{plan.name}, question {i + 1} of {plan.questions.length}</span>
+        <Link to="/today">Back</Link>
+        <span>{plan.name}, {i + 1} of {plan.questions.length}</span>
         <span className="learn-pips" aria-hidden="true">{plan.questions.map((x, k) => <i key={x.id} className={k < i ? 'is-past' : k === i ? 'is-on' : ''} />)}</span>
       </div>
       <OneQuestion key={q.id} id={q.id} again={plan.mode === 'review'} last={last}
@@ -91,7 +91,7 @@ export default function Learn() {
 
   if (error && !today) return <Problem error={error} retry={refresh} />;
   if (!today) return <Loading />;
-  if (!set) return <div className="empty"><h1>You are not following this subject</h1><p>Add it to receive its daily questions.</p><Link className="btn btn-main" to="/tracks">See all subjects</Link></div>;
-  if (set.doneToday && ran !== trackId) return <div className="empty"><h1>{set.name} is complete for today</h1><p>New questions open tomorrow. You can revise earlier questions at any time.</p><Link className="btn btn-main" to={`/tracks/${trackId}`}>Revise {set.name}</Link></div>;
+  if (!set) return <div className="empty"><h1>You are not following this subject</h1><Link className="btn btn-main" to={`/tracks/${trackId}`}>Open subject</Link></div>;
+  if (set.doneToday && ran !== trackId) return <div className="empty"><h1>{set.name} is complete for today</h1><p>New questions open tomorrow.</p><Link className="btn btn-main" to={`/revise?subject=${trackId}`}>Revise {set.name}</Link></div>;
   return <Session key={`${trackId} ${round}`} set={set} date={today.today} onNewDay={onNewDay} />;
 }

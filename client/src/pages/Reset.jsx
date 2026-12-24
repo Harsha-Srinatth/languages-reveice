@@ -22,13 +22,13 @@ export function Forgot() {
       {sentTo ? (
         <div className="sheet" role="status">
           <h1>Check your email</h1>
-          <p>If an account exists for {sentTo}, we have sent a password reset link. It expires in 30 minutes.</p>
-          <p className="hint">If it does not arrive within a few minutes, check your spam folder.</p>
+          <p>If {sentTo} has an account, we sent it a reset link. It works for 30 minutes.</p>
+          <p className="hint">Not there? Check your spam folder.</p>
         </div>
       ) : (
         <form className="sheet" onSubmit={submit}>
           <h1>Reset your password</h1>
-          <p>Enter your account email and we will send you a reset link.</p>
+          <p>We will email you a reset link.</p>
           <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
           <p className="form-error" role="alert">{error}</p>
           <button className="btn btn-main" disabled={busy}>{busy ? 'Please wait…' : 'Send reset link'}</button>

@@ -10,15 +10,16 @@ export const Level = ({ level }) => (
   <span className={`level is-${level}`}><svg viewBox="0 0 18 14" aria-hidden="true"><rect x="0" y="9" width="4" height="5" /><rect x="7" y="5" width="4" height="9" /><rect x="14" y="0" width="4" height="14" /></svg>{level[0].toUpperCase() + level.slice(1)}</span>
 );
 
-export function Lesson({ q, heading: H = 'h1' }) {
+/** `brief` leaves out the explanation and code, for the home page. */
+export function Lesson({ q, heading: H = 'h1', brief = false }) {
   return (
     <>
       <Level level={q.level} />
       <H className="q-title">{q.title}</H>
       <p className="q-short"><mark><Rich text={q.short} /></mark></p>
       <Visual v={q.visual} />
-      <div className="q-explain">{q.explain.map((p) => <p key={p}><Rich text={p} /></p>)}</div>
-      {q.code && <Code code={q.code} output={q.output} lang={q.lang} />}
+      {!brief && q.code && <Code code={q.code} output={q.output} lang={q.lang} />}
+      {!brief && <details className="q-more"><summary>Explanation</summary>{q.explain.map((p) => <p key={p}><Rich text={p} /></p>)}</details>}
     </>
   );
 }

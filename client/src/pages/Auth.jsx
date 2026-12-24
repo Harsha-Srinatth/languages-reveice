@@ -26,7 +26,7 @@ export default function Auth({ mode }) {
       <Wordmark />
       <form className="sheet" onSubmit={submit}>
         <h1>{isNew ? 'Create your account' : 'Log in'}</h1>
-        {user?.guest && <p>{isNew ? 'Your current progress will be saved to this account.' : 'Your progress as a guest will be added to your account.'}</p>}
+        {user?.guest && <p>{isNew ? 'Your progress will be saved to this account.' : 'Your progress will be added to your account.'}</p>}
         {isNew && <label>Name<input name="name" autoComplete="given-name" required maxLength={60} /></label>}
         <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
         <PasswordField isNew={isNew} />
@@ -34,7 +34,7 @@ export default function Auth({ mode }) {
         <p className="form-error" role="alert">{error}</p>
         <button className="btn btn-main" disabled={busy}>{busy ? 'Please wait…' : isNew ? 'Create account' : 'Log in'}</button>
       </form>
-      {isNew && <p className="hint">Read how we handle your data in our <Link to="/privacy">privacy policy</Link>.</p>}
+      {isNew && <p className="hint">See our <Link to="/privacy">privacy policy</Link>.</p>}
       <p>{isNew ? <>Already have an account? <Link to="/login" state={state}>Log in</Link></> : <>New to Roz? <Link to="/signup">Create an account</Link></>}</p>
       <p><Link to={user ? '/today' : '/tracks'}>Continue without an account</Link></p>
     </main>

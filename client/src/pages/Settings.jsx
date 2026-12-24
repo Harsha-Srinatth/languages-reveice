@@ -53,9 +53,9 @@ export default function Settings() {
       {user.guest && <SaveProgress />}
       <form className="sheet" onSubmit={save}>
         {!user.guest && <><label>Name<input name="name" defaultValue={user.name} required maxLength={60} /></label>
-        <label>Email<input value={user.email} readOnly /></label></>}
+        <p className="field-text"><b>Email</b>{user.email}</p></>}
         <label>Time zone<select name="timezone" defaultValue={user.timezone} aria-describedby="tz">{zones.map((z) => <option key={z}>{z}</option>)}</select></label>
-        <p id="tz" className="hint">New questions open at midnight in this time zone.</p>
+        <p id="tz" className="hint">New questions open at midnight.</p>
         <div className="settings-row"><button className="btn btn-main">Save changes</button><span role="status">{note}</span></div>
         <p className="form-error" role="alert">{error}</p>
       </form>
@@ -69,7 +69,7 @@ export default function Settings() {
       {deleting && (
         <form className="sheet" onSubmit={remove}>
           <h2>{user.guest ? 'Delete your progress?' : 'Delete your account?'}</h2>
-          <p>Your streak and answers will be permanently deleted. This cannot be undone.</p>
+          <p>Your streak and answers will be deleted. This cannot be undone.</p>
           {!user.guest && <PasswordField label="Enter your password to confirm" />}
           <p className="form-error" role="alert">{deleteError}</p>
           <div className="settings-row"><button className="btn btn-danger">{user.guest ? 'Delete my progress' : 'Delete my account'}</button><button type="button" className="btn btn-quiet" onClick={() => setDeleting(false)}>Cancel</button></div>

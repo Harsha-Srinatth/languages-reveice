@@ -17,11 +17,10 @@ export default function Reminder({ timezone }) {
   return (
     <section className="sheet" id="reminder">
       <h2>Daily reminder</h2>
-      <p>Add a daily event to your calendar at a time you choose.</p>
-      <label>Remind me at<input type="time" value={time} required onChange={(e) => setTime(e.target.value)} /></label>
+      <label>Time<input type="time" value={time} required onChange={(e) => setTime(e.target.value)} /></label>
       <div className="settings-row">
         <a className="btn btn-main" href={google} target="_blank" rel="noreferrer">Add to Google Calendar</a>
-        <a className="btn btn-line" href={`data:text/calendar;charset=utf-8,${encodeURIComponent(file)}`} download="roz-daily.ics">Use another calendar</a>
+        <a className="btn btn-line" href={`data:text/calendar;charset=utf-8,${encodeURIComponent(file)}`} download="roz-daily.ics">Other calendar</a>
       </div>
     </section>
   );
