@@ -5,3 +5,4 @@ client/dist
 *.log
 # Personal notes and passwords in this folder are never published
 /*.txt
+.vercel

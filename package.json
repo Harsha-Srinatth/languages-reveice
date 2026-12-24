@@ -16,11 +16,13 @@
     "db:setup": "node --env-file-if-exists=.env server/db/setup.js",
     "check:links": "node scripts/check-links.js",
     "test": "node --test --test-concurrency=4 \"test/**/*.test.js\"",
+    "test:email": "node --env-file-if-exists=.env scripts/test-email.js",
     "reports": "node --env-file-if-exists=.env scripts/reports.js"
   },
   "dependencies": {
     "@fontsource-variable/anek-latin": "^5.3.1",
     "@fontsource/red-hat-mono": "^5.3.1",
+    "@vercel/functions": "^4.0.8",
     "@vitejs/plugin-react": "^6.4.0",
     "compression": "^1.8.2",
     "concurrently": "^10.1.0",

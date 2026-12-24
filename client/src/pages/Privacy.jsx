@@ -20,7 +20,7 @@ export default function Privacy() {
         <h2>What we do not do</h2>
         <ul>
           <li>No ads, no tracking tools, and we never sell your details.</li>
-          <li>One cookie, only to keep you logged in.</li>
+          <li>One cookie, only to keep you logged in. A copy of today’s page also stays in your browser, so it opens fast, until you log out.</li>
           <li>No emails, apart from a password link when you ask for one.</li>
         </ul>
         <h2>Who else handles it</h2>

@@ -5,6 +5,7 @@ import Auth from './pages/Auth.jsx';
 import CalendarPage from './pages/CalendarPage.jsx';
 import Landing from './pages/Landing.jsx';
 import Learn from './pages/Learn.jsx';
+import { readLastVisit, saveLastVisit } from './lastVisit.js';
 import Privacy from './pages/Privacy.jsx';
 import QuestionPage from './pages/QuestionPage.jsx';
 import { Forgot, Reset } from './pages/Reset.jsx';
@@ -58,9 +59,13 @@ function Shell() {
   );
 }
 
+const PUBLIC = ['/', '/login', '/signup', '/forgot', '/reset', '/privacy'];
+
 export default function App() {
-  const [user, setUser] = useState(undefined); // undefined = still checking
-  const [today, setToday] = useState(null);
+  const [last] = useState(readLastVisit);
+  const [user, setUser] = useState(last.user); // undefined = still checking
+  const [today, setToday] = useState(last.today);
+  const { pathname } = useLocation();
   const [error, setError] = useState(null);
   const [config, setConfig] = useState({ canReset: false, contact: '' });
 
@@ -79,7 +84,13 @@ export default function App() {
     addEventListener('roz:signed-out', out);
     return () => removeEventListener('roz:signed-out', out);
   }, []);
-  useEffect(() => { if (user) refresh(); else setToday(null); }, [user, refresh]);
+  const who = user && `${user.email} ${user.timezone}`;
+  const shownFor = useRef(who);
+  useEffect(() => {
+    if (shownFor.current !== who) { shownFor.current = who; setToday(null); }
+    if (who) refresh();
+  }, [who, refresh]);
+  useEffect(() => { if (user !== undefined) saveLastVisit(user, today); }, [user, today]);
   // A tab left open overnight should show the new day when the learner comes back to it.
   useEffect(() => {
     const onShow = () => { if (user && document.visibilityState === 'visible') refresh(); };
@@ -87,7 +98,8 @@ export default function App() {
     return () => document.removeEventListener('visibilitychange', onShow);
   }, [user, refresh]);
 
-  if (user === undefined) return error ? <main className="page"><Problem error={error} retry={check} /></main> : <Loading />;
+  // Visitors see public pages straight away. Only a learner's own pages wait for the login check.
+  if (user === undefined && !PUBLIC.includes(pathname)) return error ? <main className="page"><Problem error={error} retry={check} /></main> : <Loading />;
   return (
     <Ctx value={{ user, setUser, today, refresh, error, config }}>
       <Routes>

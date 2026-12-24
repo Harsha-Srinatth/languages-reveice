@@ -21,6 +21,14 @@ Without an email key, "Forgot password" emails are printed in the terminal.
 
 ## Put it online
 
+### Vercel
+
+[vercel.json](vercel.json) holds the setup. In Vercel, import this repository, add `DATABASE_URL` (the pooled Neon connection string) under Environment Variables, and deploy. Every push to `main` then updates the site, the tables and the questions.
+
+After changing a setting in Vercel, redeploy for it to take effect. Request limits are counted per running copy of the server, so they are looser there than on a single server.
+
+### Render
+
 [render.yaml](render.yaml) sets everything up on Render's free plan. The code must be in a GitHub repository first.
 
 1. On Render, choose New, then Blueprint, and pick the repository
@@ -37,9 +45,21 @@ On another host: build with `npm ci && npm run build && npm run db:setup`, start
 | --- | --- |
 | `DATABASE_URL` | Neon connection string. Required |
 | `APP_URL` | The public address, with https. Needed when you use your own domain |
-| `BREVO_API_KEY`, `MAIL_FROM` | "Forgot password" emails. Without them the link is hidden. Use a sender on your own domain, because Brevo replaces Gmail senders |
+| `BREVO_API_KEY`, `MAIL_FROM` | "Forgot password" emails. Without them the link is hidden. See below |
 | `CONTACT_EMAIL` | Shown to everyone on the privacy page |
 | `CLIENT_IP_HEADER` | `cf-connecting-ip` on Render, so each visitor is counted separately. Leave empty on other hosts |
+
+### Password emails
+
+Brevo's free plan sends 300 emails a day and needs no card.
+
+1. Sign up at brevo.com, then add and verify a sender. A Gmail address is fine to start
+2. Create an API key. Set `BREVO_API_KEY` to it and `MAIL_FROM` to the sender
+3. Check it with `npm run test:email -- you@example.com`
+
+With a Gmail sender, Brevo shows its own address in place of yours, so more emails can land in spam. A domain you own fixes that.
+
+Brevo can also block servers it does not know, and free hosts change address. If emails fail with 401 on the live site, open Security, then Authorized IPs, in Brevo.
 
 `/api/health` says the site is running. `/api/ready` also checks the database, so do not call it often: it keeps Neon awake.
 

@@ -25,8 +25,11 @@ const signup = z.object({
 });
 const login = z.object({ email: z.string().trim().toLowerCase().max(254), password: z.string().max(128) });
 
+// The same for every visitor, so the host's network can keep a copy and answer without waking the database.
+const SHARED = 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400';
+
 /** `siteUrl` is the public address. Links in emails use it, never the address in the request, which can be faked. */
-export function createApp({ pool, now = () => new Date(), limits = true, mailer = null, siteUrl = '', contact = '', ipHeader = '' }) {
+export function createApp({ pool, now = () => new Date(), limits = true, mailer = null, siteUrl = '', contact = '', ipHeader = '', background = (work) => work }) {
   const app = express();
   app.set('trust proxy', 1);
   app.use(helmet({ contentSecurityPolicy: { directives: { 'upgrade-insecure-requests': null, 'img-src': ["'self'", 'data:'], 'style-src': ["'self'", "'unsafe-inline'"] } } }));
@@ -57,7 +60,7 @@ export function createApp({ pool, now = () => new Date(), limits = true, mailer 
   // Hosts call /health every few seconds. It leaves the database alone so Neon can sleep.
   api.get('/health', (_req, res) => res.json({ ok: true }));
   api.get('/ready', async (_req, res) => { await pool.query('select 1'); res.json({ ok: true }); });
-  api.get('/config', (_req, res) => res.json({ canReset: Boolean(mailer && siteUrl), contact }));
+  api.get('/config', (_req, res) => res.set('Cache-Control', SHARED).json({ canReset: Boolean(mailer && siteUrl), contact }));
 
   api.post('/signup', networkLimit, async (req, res) => {
     const data = signup.parse(req.body);
@@ -83,12 +86,13 @@ export function createApp({ pool, now = () => new Date(), limits = true, mailer 
   api.post('/forgot', networkLimit, forgotLimit, async (req, res) => {
     const data = z.object({ email }).parse(req.body);
     if (!mailer || !siteUrl) return res.status(503).json({ error: 'Password reset is not available yet.' });
-    res.status(204).end();
-    try {
+    const send = async () => {
       const token = await createReset(pool, data.email);
       // The secret sits after the #, which browsers never send to a server or write in its logs.
       if (token) await mailer({ to: data.email, subject: 'Choose a new Roz password', text: `Someone asked to change the password for this email on Roz.\n\nOpen this link within 30 minutes to choose a new one:\n${siteUrl}/reset#${token}\n\nIf it was not you, ignore this email. Your password stays the same.` });
-    } catch (err) { console.error('Reset email failed:', err.message); }
+    };
+    background(send().catch((err) => console.error('Reset email failed:', err.message)));
+    res.status(204).end();
   });
   api.post('/reset', networkLimit, async (req, res) => {
     const data = z.object({ token: z.string().max(100), password: newPassword }).parse(req.body);
@@ -112,7 +116,7 @@ export function createApp({ pool, now = () => new Date(), limits = true, mailer 
       const [question, tracks] = await Promise.all([learning.getSample(pool, SAMPLE_ID), learning.listTracks(pool)]);
       sample = { until: Date.now() + 10 * 60_000, data: { question, tracks: tracks.map(({ id, name, field, blurb, totalQuestions }) => ({ id, name, field, blurb, totalQuestions })) } };
     }
-    res.set('Cache-Control', 'public, max-age=300').json(sample.data);
+    res.set('Cache-Control', SHARED).json(sample.data);
   });
 
   // null means "not logged in", which is normal for a visitor.
