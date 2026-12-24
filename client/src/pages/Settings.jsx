@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useRoz } from '../App.jsx';
+import { forgetLastVisit } from '../lastVisit.js';
 import { api } from '../api.js';
 import PasswordField from '../ui/PasswordField.jsx';
 import Reminder from '../ui/Reminder.jsx';
@@ -28,7 +29,6 @@ function ChangePassword() {
 export default function Settings() {
   useTitle('Settings');
   const { user, setUser, refresh } = useRoz();
-  const navigate = useNavigate();
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState(false);
@@ -39,10 +39,12 @@ export default function Settings() {
     e.preventDefault(); setNote(''); setError('');
     try { setUser(await api('/me', { method: 'PATCH', body: Object.fromEntries(new FormData(e.currentTarget)) })); await refresh(); setNote('Changes saved'); } catch (err) { setError(err.message); }
   };
-  const leave = async () => { try { await api('/logout', { method: 'POST' }); navigate('/'); setUser(null); } catch (err) { setError(err.message); } };
+  // Loading the home page afresh also clears everything held in memory.
+  const goHome = () => { forgetLastVisit(); location.replace('/'); };
+  const leave = async () => { try { await api('/logout', { method: 'POST' }); goHome(); } catch (err) { setError(err.message); } };
   const remove = async (e) => {
     e.preventDefault(); setDeleteError('');
-    try { await api('/me', { method: 'DELETE', body: Object.fromEntries(new FormData(e.currentTarget)) }); navigate('/'); setUser(null); } catch (err) { setDeleteError(err.message); }
+    try { await api('/me', { method: 'DELETE', body: Object.fromEntries(new FormData(e.currentTarget)) }); goHome(); } catch (err) { setDeleteError(err.message); }
   };
   return (
     <div className="settings">

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Loading, Problem, useRoz } from '../App.jsx';
 import { addDays, plural, weekday } from '../dates.js';
@@ -47,16 +47,20 @@ function Finished({ set, date, streak }) {
   );
 }
 
-function Session({ set, date }) {
-  const { refresh } = useRoz();
+function Session({ set, date, onNewDay }) {
+  const { refresh, today } = useRoz();
   // Freeze the day's list, so refreshing the header does not change it halfway.
   const [plan] = useState(set);
   const [i, setI] = useState(() => Math.max(0, plan.questions.findIndex((q) => !q.done)));
   const [streak, setStreak] = useState(null);
-  const [finished, setFinished] = useState(false);
+  const [finished, setFinished] = useState(null); // the date it was finished on
   useEffect(() => { window.scrollTo(0, 0); }, [i, finished]);
 
-  if (finished) return <Finished set={plan} date={date} streak={streak} />;
+  // A finished page left open overnight makes way for the new day.
+  useEffect(() => { if (finished && finished !== date) onNewDay(); }, [finished, date, onNewDay]);
+
+  // `streak` is empty when every question was already answered on another device.
+  if (finished) return <Finished set={plan} date={finished} streak={streak ?? today.streak} />;
   const q = plan.questions[i];
   const last = i === plan.questions.length - 1;
   return (
@@ -68,7 +72,7 @@ function Session({ set, date }) {
       </div>
       <OneQuestion key={q.id} id={q.id} again={plan.mode === 'review'} last={last}
         onAnswered={(r) => { setStreak(r.streak); refresh(); }}
-        onNext={() => (last ? setFinished(true) : setI(i + 1))} />
+        onNext={() => (last ? setFinished(date) : setI(i + 1))} />
     </div>
   );
 }
@@ -77,6 +81,8 @@ export default function Learn() {
   const { trackId } = useParams();
   const { today, error, refresh } = useRoz();
   const [ran, setRan] = useState(null);
+  const [round, setRound] = useState(0);
+  const onNewDay = useCallback(() => setRound((n) => n + 1), []);
   const set = today?.sets.find((s) => s.id === trackId);
   useTitle(set ? `Learn ${set.name}` : 'Learn');
   // Once a session begins it stays open, even after the server marks the day done.
@@ -86,5 +92,5 @@ export default function Learn() {
   if (!today) return <Loading />;
   if (!set) return <div className="empty"><h1>You are not following this subject</h1><p>Add it to get its questions each day.</p><Link className="btn btn-main" to="/tracks">See all subjects</Link></div>;
   if (set.doneToday && ran !== trackId) return <div className="empty"><h1>{set.name} is done for today</h1><p>New questions open tomorrow. You can still go over what you learned.</p><Link className="btn btn-main" to={`/tracks/${trackId}`}>Revise {set.name}</Link></div>;
-  return <Session key={trackId} set={set} date={today.today} />;
+  return <Session key={`${trackId} ${round}`} set={set} date={today.today} onNewDay={onNewDay} />;
 }

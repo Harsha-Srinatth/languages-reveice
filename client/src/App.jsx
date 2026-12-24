@@ -69,9 +69,12 @@ export default function App() {
   const [error, setError] = useState(null);
   const [config, setConfig] = useState({ canReset: false, contact: '' });
 
+  const asked = useRef(0);
   const refresh = useCallback(async () => {
     setError(null);
-    try { setToday(await api('/today')); } catch (e) { if (e.status === 401) setUser(null); else setError(e); }
+    const turn = ++asked.current;
+    // Two refreshes can overlap. Only the newest answer counts.
+    try { const data = await api('/today'); if (turn === asked.current) setToday(data); } catch (e) { if (e.status === 401) setUser(null); else setError(e); }
   }, []);
   const check = useCallback(async () => {
     setError(null);

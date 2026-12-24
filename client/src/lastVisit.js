@@ -10,7 +10,16 @@ export function readLastVisit() {
   } catch { return { user: undefined, today: null }; }
 }
 
+let leaving = false;
+
+/** Clears the copy for good. A reply that was still on its way must not write it back. */
+export function forgetLastVisit() {
+  saveLastVisit(null);
+  leaving = true; // until the next page load
+}
+
 export function saveLastVisit(user, today) {
+  if (leaving) return;
   try {
     if (user) localStorage.setItem(KEY, JSON.stringify({ user, today }));
     else localStorage.removeItem(KEY);
