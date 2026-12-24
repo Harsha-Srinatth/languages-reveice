@@ -1,0 +1,37 @@
+{
+  "name": "roz",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A few interview questions a day, explained simply.",
+  "engines": {
+    "node": ">=22.9 <27"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "node --watch --env-file=.env server/index.js",
+    "dev:web": "vite --config client/vite.config.js",
+    "build": "vite build --config client/vite.config.js",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "db:setup": "node --env-file-if-exists=.env server/db/setup.js",
+    "check:links": "node scripts/check-links.js",
+    "test": "node --test --test-concurrency=4 \"test/**/*.test.js\"",
+    "reports": "node --env-file-if-exists=.env scripts/reports.js"
+  },
+  "dependencies": {
+    "@fontsource-variable/anek-latin": "^5.3.1",
+    "@fontsource/red-hat-mono": "^5.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
+    "compression": "^1.8.2",
+    "concurrently": "^10.1.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8",
+    "vite": "^8.4.5",
+    "zod": "^4.6.7"
+  }
+}

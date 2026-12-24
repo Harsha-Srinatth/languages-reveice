@@ -1,0 +1,196 @@
+import compression from 'compression';
+import express from 'express';
+import helmet from 'helmet';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
+import { z } from 'zod';
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { checkPassword, createReset, endSession, findUser, hashPassword, requireUser, setPassword, startSession, useReset } from './auth.js';
+import { isTimezone, localDate } from './dates.js';
+import { tx } from './db/pool.js';
+import * as learning from './learning.js';
+
+const SAMPLE_ID = 'python-list-vs-tuple';
+const dist = fileURLToPath(new URL('../client/dist', import.meta.url));
+
+const timezone = z.string().max(64).refine(isTimezone, 'Unknown timezone.');
+const name = z.string().trim().min(1, 'Enter your name.').max(60, 'Use a shorter name.');
+const email = z.string().trim().toLowerCase().max(254).pipe(z.email('Enter a valid email, like you@example.com.'));
+const newPassword = z.string().min(8, 'Use at least 8 characters for the password.').max(128, 'Use a password under 128 characters.');
+const signup = z.object({
+  name,
+  email,
+  password: newPassword,
+  timezone,
+});
+const login = z.object({ email: z.string().trim().toLowerCase().max(254), password: z.string().max(128) });
+
+/** `siteUrl` is the public address. Links in emails use it, never the address in the request, which can be faked. */
+export function createApp({ pool, now = () => new Date(), limits = true, mailer = null, siteUrl = '', contact = '', ipHeader = '' }) {
+  const app = express();
+  app.set('trust proxy', 1);
+  app.use(helmet({ contentSecurityPolicy: { directives: { 'upgrade-insecure-requests': null, 'img-src': ["'self'", 'data:'], 'style-src': ["'self'", "'unsafe-inline'"] } } }));
+  app.use(compression());
+  app.use(express.json({ limit: '10kb' }));
+
+  const api = express.Router();
+  const limit = (minutes, max, error, options = {}) => (limits
+    ? rateLimit({ windowMs: minutes * 60_000, limit: max, standardHeaders: true, legacyHeaders: false, message: { error }, keyGenerator: byAddress, ...options })
+    : (_req, _res, next) => next());
+  // Behind some hosts every visitor looks like the host's own proxy. `ipHeader` names the header holding the real address.
+  const byAddress = (req) => ipKeyGenerator((ipHeader && req.get(ipHeader)) || req.ip);
+  const byEmail = (req) => `${byAddress(req)} ${String(req.body?.email ?? '').trim().toLowerCase().slice(0, 254)}`;
+  const byUser = (req) => req.user.id;
+  // A whole class can share one address, so guessing is limited per account and the address limits are generous.
+  const networkLimit = limit(15, 300, 'Too many tries from your network. Wait 15 minutes and try again.');
+  const loginLimit = limit(15, 10, 'Too many wrong tries. Wait 15 minutes, or reset your password.', { keyGenerator: byEmail, skipSuccessfulRequests: true });
+  const forgotLimit = limit(60, 4, 'We already sent a few links. Check your spam folder, or try again in an hour.', { keyGenerator: byEmail });
+  const passwordLimit = limit(15, 10, 'Too many tries. Wait 15 minutes and try again.', { keyGenerator: byUser });
+  const reportLimit = limit(60, 20, 'Thank you, that is plenty for now. Try again in an hour.', { keyGenerator: byUser });
+  const publicUser = (u) => ({ name: u.name, email: u.email, timezone: u.timezone });
+  const user = requireUser(pool);
+  const today = (req) => localDate(req.user.timezone, now());
+
+  api.use(limit(1, 1200, 'Too many requests. Wait a minute and try again.'));
+  api.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+
+  // Hosts call /health every few seconds. It leaves the database alone so Neon can sleep.
+  api.get('/health', (_req, res) => res.json({ ok: true }));
+  api.get('/ready', async (_req, res) => { await pool.query('select 1'); res.json({ ok: true }); });
+  api.get('/config', (_req, res) => res.json({ canReset: Boolean(mailer && siteUrl), contact }));
+
+  api.post('/signup', networkLimit, async (req, res) => {
+    const data = signup.parse(req.body);
+    const { rows: [u] } = await pool.query(
+      `insert into users (name, email, password_hash, timezone) values ($1, $2, $3, $4)
+       on conflict do nothing returning *`, [data.name, data.email, await hashPassword(data.password), data.timezone]);
+    if (!u) return res.status(409).json({ error: 'This email already has an account. Log in instead.' });
+    await startSession(pool, res, u.id);
+    res.status(201).json(publicUser(u));
+  });
+
+  api.post('/login', networkLimit, loginLimit, async (req, res) => {
+    const data = login.parse(req.body);
+    const { rows: [u] } = await pool.query('select * from users where lower(email) = $1', [data.email]);
+    if (!(await checkPassword(data.password, u?.password_hash))) {
+      return res.status(401).json({ error: 'That email and password do not match.' });
+    }
+    await startSession(pool, res, u.id);
+    res.json(publicUser(u));
+  });
+
+  // Always the same reply, so nobody can use it to find out who has an account.
+  api.post('/forgot', networkLimit, forgotLimit, async (req, res) => {
+    const data = z.object({ email }).parse(req.body);
+    if (!mailer || !siteUrl) return res.status(503).json({ error: 'Password reset is not available yet.' });
+    res.status(204).end();
+    try {
+      const token = await createReset(pool, data.email);
+      // The secret sits after the #, which browsers never send to a server or write in its logs.
+      if (token) await mailer({ to: data.email, subject: 'Choose a new Roz password', text: `Someone asked to change the password for this email on Roz.\n\nOpen this link within 30 minutes to choose a new one:\n${siteUrl}/reset#${token}\n\nIf it was not you, ignore this email. Your password stays the same.` });
+    } catch (err) { console.error('Reset email failed:', err.message); }
+  });
+  api.post('/reset', networkLimit, async (req, res) => {
+    const data = z.object({ token: z.string().max(100), password: newPassword }).parse(req.body);
+    const userId = await tx(pool, async (db) => {
+      const id = await useReset(db, data.token);
+      if (id) await setPassword(db, id, data.password);
+      return id;
+    });
+    if (!userId) return res.status(400).json({ error: 'This link has expired or was already used. Ask for a new one.' });
+    await startSession(pool, res, userId);
+    const { rows: [u] } = await pool.query('select * from users where id = $1', [userId]);
+    res.json(publicUser(u));
+  });
+
+  api.post('/logout', async (req, res) => { await endSession(pool, req, res); res.status(204).end(); });
+
+  // Open to everyone, used on the landing page.
+  let sample = { until: 0 };
+  api.get('/sample', async (_req, res) => {
+    if (sample.until < Date.now()) {
+      const [question, tracks] = await Promise.all([learning.getSample(pool, SAMPLE_ID), learning.listTracks(pool)]);
+      sample = { until: Date.now() + 10 * 60_000, data: { question, tracks: tracks.map(({ id, name, field, blurb, totalQuestions }) => ({ id, name, field, blurb, totalQuestions })) } };
+    }
+    res.set('Cache-Control', 'public, max-age=300').json(sample.data);
+  });
+
+  // null means "not logged in", which is normal for a visitor.
+  api.get('/me', async (req, res) => { const u = await findUser(pool, req, res); res.json(u && publicUser(u)); });
+  api.patch('/me', user, async (req, res) => {
+    const data = z.object({ name: name.optional(), timezone: timezone.optional() }).parse(req.body);
+    const { rows: [u] } = await pool.query(
+      'update users set name = coalesce($2, name), timezone = coalesce($3, timezone) where id = $1 returning *',
+      [req.user.id, data.name ?? null, data.timezone ?? null]);
+    res.json(publicUser(u));
+  });
+  const confirmPassword = async (req, password) => {
+    const { rows: [u] } = await pool.query('select password_hash from users where id = $1', [req.user.id]);
+    if (!(await checkPassword(password, u.password_hash))) throw new learning.UserError('That password is not right.');
+  };
+  api.put('/me/password', user, passwordLimit, async (req, res) => {
+    const data = z.object({ password: z.string().max(128), next: newPassword }).parse(req.body);
+    await confirmPassword(req, data.password);
+    await tx(pool, (db) => setPassword(db, req.user.id, data.next));
+    await startSession(pool, res, req.user.id);
+    res.status(204).end();
+  });
+  api.delete('/me', user, passwordLimit, async (req, res) => {
+    const { password } = z.object({ password: z.string().max(128) }).parse(req.body);
+    await confirmPassword(req, password);
+    await endSession(pool, req, res);
+    await pool.query('delete from users where id = $1', [req.user.id]);
+    res.status(204).end();
+  });
+
+  api.get('/today', user, async (req, res) => res.json(await learning.getToday(pool, req.user, today(req))));
+  api.get('/tracks', user, async (req, res) => res.json(await learning.listTracks(pool, req.user.id)));
+  api.put('/tracks/:id', user, async (req, res) => {
+    const { active } = z.object({ active: z.boolean() }).parse(req.body);
+    await learning.setTrack(pool, req.user.id, req.params.id, active);
+    res.status(204).end();
+  });
+  api.get('/learned', user, async (req, res) => res.json(await learning.listLearned(pool, req.user.id)));
+  api.get('/questions/:id', user, async (req, res) =>
+    res.json(await learning.getQuestion(pool, req.user, req.params.id, today(req), { again: req.query.again === '1' })));
+  api.post('/questions/:id/answer', user, async (req, res) => {
+    const { choice } = z.object({ choice: z.number().int().min(0) }).parse(req.body);
+    res.json(await learning.answer(pool, req.user, req.params.id, choice, today(req)));
+  });
+  api.put('/questions/:id/saved', user, async (req, res) => {
+    const { saved } = z.object({ saved: z.boolean() }).parse(req.body);
+    await learning.setSaved(pool, req.user.id, req.params.id, saved);
+    res.status(204).end();
+  });
+  api.post('/questions/:id/report', user, reportLimit, async (req, res) => {
+    const { note } = z.object({ note: z.string().trim().min(5, 'Tell us a little more.').max(500, 'Keep it under 500 characters.') }).parse(req.body);
+    await learning.report(pool, req.user, req.params.id, note, today(req));
+    res.status(204).end();
+  });
+  api.use((_req, res) => res.status(404).json({ error: 'Not found.' }));
+  app.use('/api', api);
+
+  app.get('/robots.txt', (_req, res) => res.type('text').send(`User-agent: *\nDisallow: /api/\n${siteUrl && `Sitemap: ${siteUrl}/sitemap.xml\n`}`));
+  app.get('/sitemap.xml', (_req, res) => res.type('application/xml').send(
+    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', '/signup', '/privacy'].map((p) => `<url><loc>${siteUrl}${p}</loc></url>`).join('')}</urlset>`));
+
+  if (existsSync(`${dist}/index.html`)) {
+    const page = readFileSync(`${dist}/index.html`, 'utf8').replaceAll('__SITE_URL__', siteUrl);
+    app.use('/assets', express.static(`${dist}/assets`, { immutable: true, maxAge: '1y', fallthrough: false }));
+    app.use(express.static(dist, { index: false, maxAge: '1h' }));
+    app.get('/{*path}', (req, res) => {
+      if (/\.\w+$/.test(req.path)) return res.status(404).type('text').send('Not found');
+      res.set('Cache-Control', 'no-cache').type('html').send(page);
+    });
+  }
+
+  app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    if (err instanceof z.ZodError) return res.status(400).json({ error: err.issues[0].message });
+    if (err instanceof learning.UserError) return res.status(err.status).json({ error: err.message });
+    if (err.status >= 400 && err.status < 500) return res.status(err.status).json({ error: 'That request could not be read.' });
+    console.error(`${req.method} ${req.path} failed:`, err);
+    res.status(500).json({ error: 'Something broke on our side. Your progress is saved, please try again.' });
+  });
+  return app;
+}

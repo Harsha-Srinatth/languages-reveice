@@ -1,0 +1,7 @@
+node_modules
+.env
+client/dist
+.claude
+*.log
+# Personal notes and passwords in this folder are never published
+/*.txt

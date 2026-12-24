@@ -1,0 +1,114 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { api } from './api.js';
+import Auth from './pages/Auth.jsx';
+import CalendarPage from './pages/CalendarPage.jsx';
+import Landing from './pages/Landing.jsx';
+import Learn from './pages/Learn.jsx';
+import Privacy from './pages/Privacy.jsx';
+import QuestionPage from './pages/QuestionPage.jsx';
+import { Forgot, Reset } from './pages/Reset.jsx';
+import Revise from './pages/Revise.jsx';
+import Settings from './pages/Settings.jsx';
+import Today from './pages/Today.jsx';
+import Track from './pages/Track.jsx';
+import Tracks from './pages/Tracks.jsx';
+
+const Ctx = createContext(null);
+export const useRoz = () => useContext(Ctx);
+
+export function Problem({ error, retry }) {
+  return <div className="problem" role="alert"><p>{error.message ?? error}</p>{retry && <button className="btn btn-line" onClick={retry}>Try again</button>}</div>;
+}
+
+export const Loading = () => <p className="loading" role="status">Loading…</p>;
+
+export const Wordmark = ({ to = '/' }) => (
+  <Link to={to} className="wordmark" aria-label="Roz, home"><img src="/icon.svg" alt="" width="30" height="30" />Roz</Link>
+);
+
+const LINKS = [['/today', 'Today'], ['/tracks', 'Subjects'], ['/revise', 'Revise'], ['/calendar', 'Calendar']];
+
+function Shell() {
+  const { user, today } = useRoz();
+  const { pathname, search } = useLocation();
+  const main = useRef(null);
+  const first = useRef(true);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    // After a link is followed, start keyboard and screen reader users at the new page, not the old link.
+    if (first.current) first.current = false; else main.current?.focus({ preventScroll: true });
+  }, [pathname]);
+  if (!user) return <Navigate to="/login" replace state={{ from: pathname + search }} />;
+  const links = LINKS.map(([to, name]) => <NavLink key={to} to={to}>{name}</NavLink>);
+  return (
+    <>
+      <a className="skip" href="#main">Skip to content</a>
+      <header className="top">
+        <Wordmark to="/today" />
+        <nav className="top-nav" aria-label="Main">{links}</nav>
+        <div className="top-end">
+          {today && <Link to="/calendar" className="top-streak"><b>{today.streak.current}</b> day streak</Link>}
+          <NavLink to="/settings">Settings</NavLink>
+        </div>
+      </header>
+      <main id="main" ref={main} tabIndex={-1} className="page"><Outlet /></main>
+      <nav className="tabs" aria-label="Main">{links}</nav>
+    </>
+  );
+}
+
+export default function App() {
+  const [user, setUser] = useState(undefined); // undefined = still checking
+  const [today, setToday] = useState(null);
+  const [error, setError] = useState(null);
+  const [config, setConfig] = useState({ canReset: false, contact: '' });
+
+  const refresh = useCallback(async () => {
+    setError(null);
+    try { setToday(await api('/today')); } catch (e) { if (e.status === 401) setUser(null); else setError(e); }
+  }, []);
+  const check = useCallback(async () => {
+    setError(null);
+    try { setUser(await api('/me')); } catch (e) { setError(e); }
+  }, []);
+
+  useEffect(() => { check(); api('/config').then(setConfig, () => {}); }, [check]);
+  useEffect(() => {
+    const out = () => setUser(null);
+    addEventListener('roz:signed-out', out);
+    return () => removeEventListener('roz:signed-out', out);
+  }, []);
+  useEffect(() => { if (user) refresh(); else setToday(null); }, [user, refresh]);
+  // A tab left open overnight should show the new day when the learner comes back to it.
+  useEffect(() => {
+    const onShow = () => { if (user && document.visibilityState === 'visible') refresh(); };
+    document.addEventListener('visibilitychange', onShow);
+    return () => document.removeEventListener('visibilitychange', onShow);
+  }, [user, refresh]);
+
+  if (user === undefined) return error ? <main className="page"><Problem error={error} retry={check} /></main> : <Loading />;
+  return (
+    <Ctx value={{ user, setUser, today, refresh, error, config }}>
+      <Routes>
+        <Route path="/" element={user ? <Navigate to="/today" replace /> : <Landing />} />
+        <Route path="/login" element={<Auth key="login" mode="login" />} />
+        <Route path="/signup" element={<Auth key="signup" mode="signup" />} />
+        <Route path="/forgot" element={<Forgot />} />
+        <Route path="/reset" element={<Reset />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route element={<Shell />}>
+          <Route path="/today" element={<Today />} />
+          <Route path="/learn/:trackId" element={<Learn />} />
+          <Route path="/tracks" element={<Tracks />} />
+          <Route path="/tracks/:trackId" element={<Track />} />
+          <Route path="/question/:id" element={<QuestionPage />} />
+          <Route path="/revise" element={<Revise />} />
+          <Route path="/calendar" element={<CalendarPage />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="*" element={<div className="empty"><h1>This page does not exist</h1><p>The link may be old or mistyped.</p><Link className="btn btn-main" to="/today">Go to today’s questions</Link></div>} />
+        </Route>
+      </Routes>
+    </Ctx>
+  );
+}

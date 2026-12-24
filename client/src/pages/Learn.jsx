@@ -1,0 +1,90 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { Loading, Problem, useRoz } from '../App.jsx';
+import { addDays, plural, weekday } from '../dates.js';
+import Pad, { Week } from '../ui/Pad.jsx';
+import { Check, Lesson } from '../ui/Question.jsx';
+import Report from '../ui/Report.jsx';
+import { useTitle } from '../useTitle.js';
+import { useApi } from '../useApi.js';
+
+function OneQuestion({ id, again, last, onAnswered, onNext }) {
+  const { data: q, error, load } = useApi(`/questions/${id}${again ? '?again=1' : ''}`);
+  const [answered, setAnswered] = useState(false);
+  const next = useRef(null);
+  useEffect(() => { if (answered) next.current?.focus({ preventScroll: true }); }, [answered]);
+  if (error) return <Problem error={error} retry={load} />;
+  if (!q) return <Loading />;
+  const ready = answered || (!again && q.answered !== null);
+  return (
+    <article className="sheet">
+      <Lesson q={q} />
+      <Check q={q} onAnswered={(r) => { setAnswered(true); onAnswered(r); }} />
+      {ready && <button ref={next} className="btn btn-main" onClick={onNext}>{last ? 'Finish today' : 'Next question'}</button>}
+      {ready && <Report id={q.id} />}
+    </article>
+  );
+}
+
+function Finished({ set, date, streak }) {
+  const { today } = useRoz();
+  const others = today.sets.filter((s) => s.id !== set.id && !s.doneToday);
+  const tomorrow = addDays(date, 1);
+  return (
+    <div className="finished">
+      <Pad date={date} next={tomorrow}><Week today={date} days={streak.days} drawToday /></Pad>
+      <div>
+        <h1>{weekday(date)} is done</h1>
+        <p>You finished {set.name}{set.mode === 'learn' ? `, day ${set.day}` : ' revision'}. Your streak is {plural(streak.current, 'day')}.</p>
+        <p>{set.mode === 'learn' && set.day >= set.totalDays ? `That was the last day of ${set.name}. From tomorrow you revise three questions a day.` : `New ${set.name} questions open on ${weekday(tomorrow)}.`}</p>
+        <div className="finished-links">
+          {others.map((s) => <Link key={s.id} className="btn btn-main" to={`/learn/${s.id}`}>Continue with {s.name}</Link>)}
+          <Link className="btn btn-line" to="/today">Back to today</Link>
+        </div>
+        {streak.total <= 3 && <p><Link to="/settings">Set a daily reminder</Link></p>}
+      </div>
+    </div>
+  );
+}
+
+function Session({ set, date }) {
+  const { refresh } = useRoz();
+  // Freeze the day's list, so refreshing the header does not change it halfway.
+  const [plan] = useState(set);
+  const [i, setI] = useState(() => Math.max(0, plan.questions.findIndex((q) => !q.done)));
+  const [streak, setStreak] = useState(null);
+  const [finished, setFinished] = useState(false);
+  useEffect(() => { window.scrollTo(0, 0); }, [i, finished]);
+
+  if (finished) return <Finished set={plan} date={date} streak={streak} />;
+  const q = plan.questions[i];
+  const last = i === plan.questions.length - 1;
+  return (
+    <div className="learn">
+      <div className="learn-top">
+        <Link to="/today">Back to today</Link>
+        <span>{plan.name}, question {i + 1} of {plan.questions.length}</span>
+        <span className="learn-pips" aria-hidden="true">{plan.questions.map((x, k) => <i key={x.id} className={k < i ? 'is-past' : k === i ? 'is-on' : ''} />)}</span>
+      </div>
+      <OneQuestion key={q.id} id={q.id} again={plan.mode === 'review'} last={last}
+        onAnswered={(r) => { setStreak(r.streak); refresh(); }}
+        onNext={() => (last ? setFinished(true) : setI(i + 1))} />
+    </div>
+  );
+}
+
+export default function Learn() {
+  const { trackId } = useParams();
+  const { today, error, refresh } = useRoz();
+  const [ran, setRan] = useState(null);
+  const set = today?.sets.find((s) => s.id === trackId);
+  useTitle(set ? `Learn ${set.name}` : 'Learn');
+  // Once a session begins it stays open, even after the server marks the day done.
+  useEffect(() => { if (set && !set.doneToday) setRan(trackId); }, [set, trackId]);
+
+  if (error && !today) return <Problem error={error} retry={refresh} />;
+  if (!today) return <Loading />;
+  if (!set) return <div className="empty"><h1>You are not following this subject</h1><p>Add it to get its questions each day.</p><Link className="btn btn-main" to="/tracks">See all subjects</Link></div>;
+  if (set.doneToday && ran !== trackId) return <div className="empty"><h1>{set.name} is done for today</h1><p>New questions open tomorrow. You can still go over what you learned.</p><Link className="btn btn-main" to={`/tracks/${trackId}`}>Revise {set.name}</Link></div>;
+  return <Session key={trackId} set={set} date={today.today} />;
+}

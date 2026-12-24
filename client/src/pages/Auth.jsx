@@ -1,0 +1,40 @@
+import { useState } from 'react';
+import { Link, Navigate, useLocation } from 'react-router-dom';
+import { useRoz, Wordmark } from '../App.jsx';
+import { api } from '../api.js';
+import PasswordField from '../ui/PasswordField.jsx';
+import { useTitle } from '../useTitle.js';
+
+export default function Auth({ mode }) {
+  const { user, setUser, config } = useRoz();
+  const { state } = useLocation();
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const isNew = mode === 'signup';
+  useTitle(isNew ? 'Sign up' : 'Log in');
+  if (user) return <Navigate to={state?.from ?? '/today'} replace />;
+
+  const submit = async (e) => {
+    e.preventDefault();
+    const body = Object.fromEntries(new FormData(e.currentTarget));
+    if (isNew) body.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    setBusy(true); setError('');
+    try { setUser(await api(`/${mode}`, { method: 'POST', body })); } catch (err) { setError(err.message); setBusy(false); }
+  };
+  return (
+    <main className="auth">
+      <Wordmark />
+      <form className="sheet" onSubmit={submit}>
+        <h1>{isNew ? 'Create your account' : 'Log in'}</h1>
+        {isNew && <label>Your name<input name="name" autoComplete="given-name" required maxLength={60} /></label>}
+        <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
+        <PasswordField isNew={isNew} />
+        {!isNew && config.canReset && <p><Link to="/forgot">Forgot password?</Link></p>}
+        <p className="form-error" role="alert">{error}</p>
+        <button className="btn btn-main" disabled={busy}>{busy ? 'One moment…' : isNew ? 'Create account' : 'Log in'}</button>
+      </form>
+      {isNew && <p className="hint">We keep only what Roz needs to work. <Link to="/privacy">Read about privacy</Link></p>}
+      <p>{isNew ? <>Already have an account? <Link to="/login" state={state}>Log in</Link></> : <>New here? <Link to="/signup">Create an account</Link></>}</p>
+    </main>
+  );
+}
