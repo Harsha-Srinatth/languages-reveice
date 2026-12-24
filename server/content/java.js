@@ -2,8 +2,8 @@ import { Q, flow, loop, vs, table, cells, layers, tree, steps } from './kit.js';
 
 export default {
   id: 'java', name: 'Java', field: 'Core languages', lang: 'java',
-  blurb: 'Used in banks, big companies and Android. A placement favourite.',
-  startNote: 'New to coding? Learn a little Python first, or go slowly here. Java asks you to be more exact, which builds good habits.',
+  blurb: 'Used in banking, enterprise software and Android. Common in placement interviews.',
+  startNote: 'If you are new to programming, consider starting with Python. Java has stricter rules, which build good habits.',
   resources: [
     ['course', 'Java Programming I and II', 'University of Helsinki', 'https://java-programming.mooc.fi/', 'Free full course with exercises, from zero'],
     ['video', 'Java Full Course for Beginners', 'Programming with Mosh', 'https://www.youtube.com/watch?v=eIrMbAQSU34', 'Friendly first look at the language'],

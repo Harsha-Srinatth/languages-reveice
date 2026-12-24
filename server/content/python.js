@@ -2,8 +2,8 @@ import { Q, flow, loop, vs, table, cells, layers, tree, steps } from './kit.js';
 
 export default {
   id: 'python', name: 'Python', field: 'Core languages', lang: 'python',
-  blurb: 'The easiest first language, used in web apps, data and AI.',
-  startNote: 'Never written code before? Start here. You only need a browser to try the examples.',
+  blurb: 'A beginner-friendly language for web apps, data and AI.',
+  startNote: 'A good starting point if you are new to programming. You can try the examples in a browser.',
   resources: [
     ['course', 'CS50’s Introduction to Programming with Python', 'Harvard', 'https://cs50.harvard.edu/python/', 'Free full course that starts from zero'],
     ['video', 'Learn Python: Full Course for Beginners', 'freeCodeCamp', 'https://www.youtube.com/watch?v=rfscVS0vtbw', 'One long video covering the basics'],

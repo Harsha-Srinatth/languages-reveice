@@ -7,6 +7,8 @@ create table if not exists users (
   created_at    timestamptz not null default now()
 );
 create unique index if not exists users_email_key on users (lower(email));
+-- A guest is a user without an email. Signing up fills in the same row, so all progress stays.
+alter table users alter column email drop not null, alter column name drop not null, alter column password_hash drop not null;
 
 create table if not exists sessions (
   token_hash text primary key,

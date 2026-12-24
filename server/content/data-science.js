@@ -3,7 +3,7 @@ import { Q, flow, loop, vs, table, bars, cells, heat, tree, plot } from './kit.j
 export default {
   id: 'data-science', name: 'Data Science', field: 'AI and data', lang: 'python',
   blurb: 'Statistics and experiments that turn data into decisions.',
-  startNote: 'School-level maths is enough to begin. Each idea starts with an everyday example.',
+  startNote: 'School-level maths is enough to begin. Each concept starts with a practical example.',
   resources: [
     ['course', 'Statistics and Probability', 'Khan Academy', 'https://www.khanacademy.org/math/statistics-probability', 'Free, from the very basics'],
     ['video', 'Statistics Fundamentals', 'StatQuest', 'https://www.youtube.com/playlist?list=PLblh5JKOoLUK0FLuzwntyYI10UQFUhsY9', 'Short, friendly and clear'],

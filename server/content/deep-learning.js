@@ -2,7 +2,7 @@ import { Q, flow, loop, vs, table, bars, cells, layers, tree, plot, steps } from
 
 export default {
   id: 'deep-learning', name: 'Deep Learning', field: 'AI and data', lang: 'python',
-  blurb: 'Neural networks, the engine behind vision, speech and chat.',
+  blurb: 'Neural networks for vision, speech and text.',
   startNote: 'Best after a few days of Machine Learning, so words like "training" and "overfitting" feel familiar.',
   resources: [
     ['video', 'Neural networks', '3Blue1Brown', 'https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi', 'Beautiful pictures of how networks learn'],

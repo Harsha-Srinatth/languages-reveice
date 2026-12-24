@@ -6,7 +6,7 @@ import PasswordField from '../ui/PasswordField.jsx';
 import { useTitle } from '../useTitle.js';
 
 export function Forgot() {
-  useTitle('Forgot password');
+  useTitle('Reset password');
   const [sentTo, setSentTo] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -22,25 +22,25 @@ export function Forgot() {
       {sentTo ? (
         <div className="sheet" role="status">
           <h1>Check your email</h1>
-          <p>If {sentTo} has a Roz account, a link is on its way. It works for 30 minutes.</p>
-          <p className="hint">Nothing after a few minutes? Look in the spam folder.</p>
+          <p>If an account exists for {sentTo}, we have sent a password reset link. It expires in 30 minutes.</p>
+          <p className="hint">If it does not arrive within a few minutes, check your spam folder.</p>
         </div>
       ) : (
         <form className="sheet" onSubmit={submit}>
-          <h1>Forgot your password?</h1>
-          <p>Enter your email and we will send a link to choose a new one.</p>
+          <h1>Reset your password</h1>
+          <p>Enter your account email and we will send you a reset link.</p>
           <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
           <p className="form-error" role="alert">{error}</p>
-          <button className="btn btn-main" disabled={busy}>{busy ? 'One moment…' : 'Send the link'}</button>
+          <button className="btn btn-main" disabled={busy}>{busy ? 'Please wait…' : 'Send reset link'}</button>
         </form>
       )}
-      <p><Link to="/login">Back to log in</Link></p>
+      <p><Link to="/login">Back to login</Link></p>
     </main>
   );
 }
 
 export function Reset() {
-  useTitle('Choose a new password');
+  useTitle('Set a new password');
   const { setUser } = useRoz();
   const navigate = useNavigate();
   const [token] = useState(() => location.hash.slice(1));
@@ -57,13 +57,13 @@ export function Reset() {
       <Wordmark />
       {token ? (
         <form className="sheet" onSubmit={submit}>
-          <h1>Choose a new password</h1>
+          <h1>Set a new password</h1>
           <PasswordField label="New password" isNew />
           <p className="form-error" role="alert">{error}</p>
-          <button className="btn btn-main" disabled={busy}>{busy ? 'One moment…' : 'Save new password'}</button>
+          <button className="btn btn-main" disabled={busy}>{busy ? 'Please wait…' : 'Save password'}</button>
         </form>
-      ) : <div className="sheet"><h1>This link is not complete</h1><p>Open the full link from your email, or ask for a new one.</p></div>}
-      <p><Link to="/forgot">Ask for a new link</Link></p>
+      ) : <div className="sheet"><h1>This link is incomplete</h1><p>Open the full link from your email, or request a new one.</p></div>}
+      <p><Link to="/forgot">Request a new link</Link></p>
     </main>
   );
 }

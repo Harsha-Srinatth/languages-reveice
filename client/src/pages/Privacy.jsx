@@ -9,25 +9,26 @@ export default function Privacy() {
       <Wordmark />
       <article className="sheet">
         <h1>Privacy</h1>
-        <p>Roz keeps only what it needs to teach you and count your streak.</p>
-        <h2>What we keep</h2>
+        <p>Roz collects only the information it needs to provide your daily questions and track your streak.</p>
+        <h2>What we store</h2>
         <ul>
-          <li>Your name, email and time zone.</li>
-          <li>Your password, scrambled so that nobody can read it, including us.</li>
-          <li>The subjects you follow, your answers, saved questions and the days you finished.</li>
-          <li>Any mistake reports you send.</li>
+          <li>Without an account: your subjects, answers, completed days and time zone, linked to a random ID and not to your name or email. They are deleted within 60 days of your last visit.</li>
+          <li>With an account: your name, email and time zone as well.</li>
+          <li>Your password in a protected form that nobody can read, including us.</li>
+          <li>The subjects you follow, your answers, saved questions and completed days.</li>
+          <li>Any problem reports you send.</li>
         </ul>
         <h2>What we do not do</h2>
         <ul>
-          <li>No ads, no tracking tools, and we never sell your details.</li>
-          <li>One cookie, only to keep you logged in. A copy of today’s page also stays in your browser, so it opens fast, until you log out.</li>
-          <li>No emails, apart from a password link when you ask for one.</li>
+          <li>We do not show ads, use tracking tools or sell your data.</li>
+          <li>We use one cookie, to recognise you when you return. A copy of today’s page is also kept in your browser so that it opens quickly.</li>
+          <li>We do not send emails, except a password reset link when you request one.</li>
         </ul>
-        <h2>Who else handles it</h2>
-        <p>The companies that run our website, database and email store or pass on this data for us, and use it for nothing else. Your internet address is used for a short time to stop password guessing.</p>
-        <h2>Deleting it</h2>
-        <p>Open Settings and choose “Delete my account”. Your details, answers and streak are removed straight away. Mistake reports stay, without your name.</p>
-        {config.contact && <><h2>Questions</h2><p>Write to <a href={`mailto:${config.contact}`}>{config.contact}</a>.</p></>}
+        <h2>Service providers</h2>
+        <p>Our hosting, database and email providers process this data on our behalf. Your IP address is used briefly to prevent abuse, such as password guessing.</p>
+        <h2>Deleting your data</h2>
+        <p>Open Settings and select “Delete my account”, or “Delete my progress” if you have no account. Your details, answers and streak are deleted immediately. Problem reports are kept without your name.</p>
+        {config.contact && <><h2>Contact</h2><p>Email <a href={`mailto:${config.contact}`}>{config.contact}</a>.</p></>}
       </article>
     </main>
   );

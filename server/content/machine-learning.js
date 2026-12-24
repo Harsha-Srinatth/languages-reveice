@@ -3,7 +3,7 @@ import { Q, flow, loop, vs, table, bars, cells, layers, tree, plot, steps } from
 export default {
   id: 'machine-learning', name: 'Machine Learning', field: 'AI and data', lang: 'python',
   blurb: 'How computers learn patterns from examples.',
-  startNote: 'You do not need heavy maths to begin. Knowing a little Python helps with the examples.',
+  startNote: 'Advanced maths is not required. Basic Python helps with the examples.',
   resources: [
     ['course', 'Machine Learning Crash Course', 'Google', 'https://developers.google.com/machine-learning/crash-course', 'Free, short lessons with interactive pictures'],
     ['video', 'Machine Learning playlist', 'StatQuest', 'https://www.youtube.com/playlist?list=PLblh5JKOoLUICTaGLRoHQDuF_7q2GfuJF', 'The clearest explanations on YouTube'],

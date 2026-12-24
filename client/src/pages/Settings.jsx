@@ -5,6 +5,7 @@ import { forgetLastVisit } from '../lastVisit.js';
 import { api } from '../api.js';
 import PasswordField from '../ui/PasswordField.jsx';
 import Reminder from '../ui/Reminder.jsx';
+import SaveProgress from '../ui/SaveProgress.jsx';
 import { useTitle } from '../useTitle.js';
 
 function ChangePassword() {
@@ -14,7 +15,7 @@ function ChangePassword() {
     e.preventDefault(); setError('');
     try { await api('/me/password', { method: 'PUT', body: Object.fromEntries(new FormData(e.currentTarget)) }); setState('saved'); } catch (err) { setError(err.message); }
   };
-  if (state !== 'open') return <section className="sheet"><h2>Password</h2>{state === 'saved' && <p role="status">Password changed. Your other devices are logged out.</p>}<button type="button" className="btn btn-line" onClick={() => setState('open')}>Change password</button></section>;
+  if (state !== 'open') return <section className="sheet"><h2>Password</h2>{state === 'saved' && <p role="status">Password changed. You have been logged out on your other devices.</p>}<button type="button" className="btn btn-line" onClick={() => setState('open')}>Change password</button></section>;
   return (
     <form className="sheet" onSubmit={save}>
       <h2>Change password</h2>
@@ -49,28 +50,29 @@ export default function Settings() {
   return (
     <div className="settings">
       <h1>Settings</h1>
+      {user.guest && <SaveProgress />}
       <form className="sheet" onSubmit={save}>
-        <label>Your name<input name="name" defaultValue={user.name} required maxLength={60} /></label>
-        <label>Email<input value={user.email} readOnly /></label>
+        {!user.guest && <><label>Name<input name="name" defaultValue={user.name} required maxLength={60} /></label>
+        <label>Email<input value={user.email} readOnly /></label></>}
         <label>Time zone<select name="timezone" defaultValue={user.timezone} aria-describedby="tz">{zones.map((z) => <option key={z}>{z}</option>)}</select></label>
-        <p id="tz" className="hint">Your day changes at midnight in this time zone.</p>
+        <p id="tz" className="hint">New questions open at midnight in this time zone.</p>
         <div className="settings-row"><button className="btn btn-main">Save changes</button><span role="status">{note}</span></div>
         <p className="form-error" role="alert">{error}</p>
       </form>
       <Reminder timezone={user.timezone} />
-      <ChangePassword />
+      {!user.guest && <ChangePassword />}
       <div className="settings-end">
-        <button type="button" className="btn btn-line" onClick={leave}>Log out</button>
-        {!deleting && <button type="button" className="btn btn-quiet" onClick={() => setDeleting(true)}>Delete my account</button>}
+        {!user.guest && <button type="button" className="btn btn-line" onClick={leave}>Log out</button>}
+        {!deleting && <button type="button" className="btn btn-quiet" onClick={() => setDeleting(true)}>{user.guest ? 'Delete my progress' : 'Delete my account'}</button>}
       </div>
       <p><Link to="/privacy">Privacy</Link></p>
       {deleting && (
         <form className="sheet" onSubmit={remove}>
-          <h2>Delete your account?</h2>
-          <p>Your streak and answers will be removed. This cannot be undone.</p>
-          <PasswordField label="Type your password to confirm" />
+          <h2>{user.guest ? 'Delete your progress?' : 'Delete your account?'}</h2>
+          <p>Your streak and answers will be permanently deleted. This cannot be undone.</p>
+          {!user.guest && <PasswordField label="Enter your password to confirm" />}
           <p className="form-error" role="alert">{deleteError}</p>
-          <div className="settings-row"><button className="btn btn-danger">Delete my account</button><button type="button" className="btn btn-quiet" onClick={() => setDeleting(false)}>Keep it</button></div>
+          <div className="settings-row"><button className="btn btn-danger">{user.guest ? 'Delete my progress' : 'Delete my account'}</button><button type="button" className="btn btn-quiet" onClick={() => setDeleting(false)}>Cancel</button></div>
         </form>
       )}
     </div>

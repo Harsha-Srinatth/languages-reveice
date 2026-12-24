@@ -1,20 +1,28 @@
 import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Loading, Problem, useRoz } from '../App.jsx';
 import { api } from '../api.js';
 import { useTitle } from '../useTitle.js';
 import { useApi } from '../useApi.js';
 
-export function FollowButton({ track, onChange }) {
-  const { refresh } = useRoz();
+/** `open` goes straight to the first lesson when a subject is new. */
+export function FollowButton({ track, onChange, open = false }) {
+  const { user, beGuest, refresh } = useRoz();
+  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const toggle = async () => {
     setBusy(true); setError('');
-    try { await api(`/tracks/${track.id}`, { method: 'PUT', body: { active: !track.active } }); await Promise.all([onChange(), refresh()]); }
+    try {
+      if (!user) await beGuest();
+      await api(`/tracks/${track.id}`, { method: 'PUT', body: { active: !track.active } });
+      await Promise.all([onChange(), refresh()]);
+      if (starting) navigate(`/learn/${track.id}`);
+    }
     catch (e) { setError(e.message); } finally { setBusy(false); }
   };
-  const label = track.active ? 'Pause' : track.currentDay ? 'Resume' : 'Add';
+  const starting = open && !track.currentDay;
+  const label = track.active ? 'Pause' : track.currentDay ? 'Resume' : starting ? 'Start learning' : 'Add';
   return (
     <div className="follow">
       <button type="button" className={`btn ${track.active ? 'btn-line' : 'btn-main'}`} disabled={busy} onClick={toggle} aria-label={`${label} ${track.name}`}>{label}</button>
@@ -25,7 +33,7 @@ export function FollowButton({ track, onChange }) {
 
 const status = (t) => {
   if (!t.currentDay) return `${t.totalDays} days, ${t.totalQuestions} questions`;
-  if (t.currentDay > t.totalDays) return 'All days finished';
+  if (t.currentDay > t.totalDays) return 'All days complete';
   return `${t.active ? 'Day' : 'Paused at day'} ${t.currentDay} of ${t.totalDays}`;
 };
 
@@ -43,16 +51,16 @@ export default function Tracks() {
   return (
     <>
       <div className="page-head">
-        <h1>{isNew ? 'What would you like to learn?' : 'Subjects'}</h1>
-        <p>{isNew ? 'Add one to three. One is a great start, and you can change this any time.' : 'Follow up to three at a time. Pause one and your place is kept.'}</p>
+        <h1>{isNew ? 'Choose your subjects' : 'Subjects'}</h1>
+        <p>{isNew ? 'Select up to three. You can change them at any time.' : 'Follow up to three at a time. Your progress is kept when you pause a subject.'}</p>
       </div>
       {isNew && (
         <dl className="guide">
-          <div><dt>Never written code</dt><dd>Python</dd></div>
-          <div><dt>Getting ready for placements</dt><dd>Java or Python, then SQL</dd></div>
-          <div><dt>Want a data job</dt><dd>SQL and Data Analysis</dd></div>
-          <div><dt>Curious about AI</dt><dd>Machine Learning, then Transformers</dd></div>
-          <div><dt>Already working as a developer</dt><dd>System Design and Agentic AI</dd></div>
+          <div><dt>New to programming</dt><dd>Python</dd></div>
+          <div><dt>Preparing for placements</dt><dd>Java or Python, then SQL</dd></div>
+          <div><dt>Data roles</dt><dd>SQL and Data Analysis</dd></div>
+          <div><dt>Learning AI</dt><dd>Machine Learning, then Transformers</dd></div>
+          <div><dt>Experienced developers</dt><dd>System Design and Agentic AI</dd></div>
         </dl>
       )}
       {fields.map((f) => (

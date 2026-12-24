@@ -12,7 +12,7 @@ export default function Auth({ mode }) {
   const [busy, setBusy] = useState(false);
   const isNew = mode === 'signup';
   useTitle(isNew ? 'Sign up' : 'Log in');
-  if (user) return <Navigate to={state?.from ?? '/today'} replace />;
+  if (user && !user.guest) return <Navigate to={state?.from ?? '/today'} replace />;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -26,15 +26,17 @@ export default function Auth({ mode }) {
       <Wordmark />
       <form className="sheet" onSubmit={submit}>
         <h1>{isNew ? 'Create your account' : 'Log in'}</h1>
-        {isNew && <label>Your name<input name="name" autoComplete="given-name" required maxLength={60} /></label>}
+        {user?.guest && <p>{isNew ? 'Your current progress will be saved to this account.' : 'Your progress as a guest will be added to your account.'}</p>}
+        {isNew && <label>Name<input name="name" autoComplete="given-name" required maxLength={60} /></label>}
         <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
         <PasswordField isNew={isNew} />
         {!isNew && config.canReset && <p><Link to="/forgot">Forgot password?</Link></p>}
         <p className="form-error" role="alert">{error}</p>
-        <button className="btn btn-main" disabled={busy}>{busy ? 'One moment…' : isNew ? 'Create account' : 'Log in'}</button>
+        <button className="btn btn-main" disabled={busy}>{busy ? 'Please wait…' : isNew ? 'Create account' : 'Log in'}</button>
       </form>
-      {isNew && <p className="hint">We keep only what Roz needs to work. <Link to="/privacy">Read about privacy</Link></p>}
-      <p>{isNew ? <>Already have an account? <Link to="/login" state={state}>Log in</Link></> : <>New here? <Link to="/signup">Create an account</Link></>}</p>
+      {isNew && <p className="hint">Read how we handle your data in our <Link to="/privacy">privacy policy</Link>.</p>}
+      <p>{isNew ? <>Already have an account? <Link to="/login" state={state}>Log in</Link></> : <>New to Roz? <Link to="/signup">Create an account</Link></>}</p>
+      <p><Link to={user ? '/today' : '/tracks'}>Continue without an account</Link></p>
     </main>
   );
 }

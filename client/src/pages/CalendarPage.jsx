@@ -23,8 +23,8 @@ export default function CalendarPage() {
   return (
     <>
       <div className="page-head">
-        <h1>{streak.current ? `${plural(streak.current, 'day')} in a row` : 'No streak right now'}</h1>
-        <p>{streak.doneToday ? 'Today is crossed off. See you tomorrow.' : streak.current ? 'Finish one subject today to keep it going.' : 'Finish one subject today and it starts at 1.'}</p>
+        <h1>{streak.current ? `${plural(streak.current, 'day')} in a row` : 'No current streak'}</h1>
+        <p>{streak.doneToday ? 'Today is complete.' : streak.current ? 'Complete one subject today to keep your streak.' : 'Complete one subject today to start a streak.'}</p>
       </div>
       <div className="calendar">
         <section className="sheet month">

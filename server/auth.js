@@ -96,4 +96,7 @@ export async function setPassword(db, userId, password) {
 export async function sweep(db) {
   await db.query('delete from sessions where expires_at < now()');
   await db.query('delete from password_resets where expires_at < now()');
+  // A guest without a session can never come back to their progress.
+  await db.query(`delete from users u where email is null and created_at < now() - interval '1 day'
+    and not exists (select 1 from sessions s where s.user_id = u.id)`);
 }

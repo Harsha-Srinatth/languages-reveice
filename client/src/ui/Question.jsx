@@ -32,7 +32,7 @@ export function Check({ q, onAnswered, demo = false }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (picked === null) return setError('Pick the answer you think is right.');
+    if (picked === null) return setError('Select an answer.');
     setError('');
     if (demo) return setResult({ correct: picked === q.check.answer, answer: q.check.answer, why: q.check.why });
     setBusy(true);
@@ -53,16 +53,16 @@ export function Check({ q, onAnswered, demo = false }) {
             <label key={o} className={state}>
               <input type="radio" name={`check-${q.id}`} checked={picked === i} onChange={() => { setPicked(i); setError(''); }} />
               <span>{o}</span>
-              {state && <b>{state === 'is-right' ? 'Right answer' : 'Your pick'}</b>}
+              {state && <b>{state === 'is-right' ? 'Correct answer' : 'Your answer'}</b>}
             </label>
           );
         })}
       </fieldset>
       <div aria-live="polite">
         {error && <p className="form-error">{error}</p>}
-        {result && <p className="check-why">{'correct' in result && <strong>{result.correct ? 'Yes, that’s right. ' : 'Not quite. '}</strong>}<Rich text={result.why} /></p>}
+        {result && <p className="check-why">{'correct' in result && <strong>{result.correct ? 'Correct. ' : 'Incorrect. '}</strong>}<Rich text={result.why} /></p>}
       </div>
-      {!result && <button className="btn btn-main" disabled={busy}>{busy ? 'Checking…' : 'Check my answer'}</button>}
+      {!result && <button className="btn btn-main" disabled={busy}>{busy ? 'Checking…' : 'Check answer'}</button>}
     </form>
   );
 }

@@ -2,8 +2,8 @@ import { Q, flow, loop, vs, table, bars, cells, layers, tree, plot, steps } from
 
 export default {
   id: 'system-design', name: 'System Design', field: 'Building systems', lang: 'text',
-  blurb: 'How big apps stay fast and never go down.',
-  startNote: 'It helps to have built one small website. If not, the first days explain servers, databases and APIs from zero.',
+  blurb: 'How large applications stay fast and reliable.',
+  startNote: 'Experience building a small website helps. The first days cover servers, databases and APIs from the beginning.',
   resources: [
     ['read', 'System Design Primer', 'Donne Martin', 'https://github.com/donnemartin/system-design-primer', 'The best known free guide'],
     ['video', 'System Design playlist', 'Gaurav Sen', 'https://www.youtube.com/playlist?list=PLMCXHnjXnTnvo6alSjVkgxV-VH6EPyvoX', 'Friendly explanations with drawings'],

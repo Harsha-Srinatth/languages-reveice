@@ -2,8 +2,9 @@
 
 A website for learning tech interview topics a little every day. *Roz* means "daily" in Hindi.
 
-- 12 subjects, 35 questions each (420 in total), written in plain English with a picture and a quick check
+- 12 subjects, 35 questions each (420 in total), each with a short explanation, a diagram and a quick check
 - Days 1 to 10: two easy questions. Days 11 to 15: one easy, one medium, one hard. After that: three revision questions a day
+- Visitors can learn without an account. Signing up keeps their progress, and unused guest data is deleted within 60 days
 - Finish one subject to keep the streak. Miss a full day and it goes to 0, but the questions wait where you stopped
 
 Built with React, Node, Express and Postgres (Neon).

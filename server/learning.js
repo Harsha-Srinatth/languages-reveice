@@ -71,10 +71,10 @@ async function loadOpenQuestion(db, userId, id, today, lock = '') {
   if (!q) throw new UserError('That question does not exist.', 404);
   const { rows: [e] } = await db.query(
     `select * from enrollments where user_id = $1 and track_id = $2 ${lock}`, [userId, q.track_id]);
-  if (!e) throw new UserError('Add this subject first to open its questions.', 403);
+  if (!e) throw new UserError('Add this subject to open its questions.', 403);
   const seen = q.correct !== null;
   const openToday = q.day === e.current_day && !(e.last_done_on && e.last_done_on >= today);
-  if (!seen && !openToday) throw new UserError('This question is not open yet. It comes up on its own day.', 403);
+  if (!seen && !openToday) throw new UserError('This question is not available yet. It opens on its scheduled day.', 403);
   return { q, e, seen };
 }
 
@@ -88,7 +88,7 @@ export async function answer(pool, user, id, choice, today) {
     // Locking the enrollment stops two quick clicks from advancing the day twice.
     const { q, e, seen } = await loadOpenQuestion(db, user.id, id, today, 'for update');
     const { check } = q.body;
-    if (choice >= check.options.length) throw new UserError('Pick one of the options.');
+    if (choice >= check.options.length) throw new UserError('Select one of the options.');
     const correct = choice === check.answer;
 
     await db.query(
@@ -141,13 +141,37 @@ export async function setTrack(pool, userId, trackId, active) {
     if (active) {
       const { rows: [{ n }] } = await db.query(
         'select count(*)::int as n from enrollments where user_id = $1 and active and track_id <> $2', [userId, trackId]);
-      if (n >= MAX_ACTIVE) throw new UserError(`You can follow ${MAX_ACTIVE} subjects at a time. Pause one first, your place is kept.`);
+      if (n >= MAX_ACTIVE) throw new UserError(`You can follow up to ${MAX_ACTIVE} subjects at a time. Pause one to add another. Your progress is kept.`);
       await db.query(`insert into enrollments (user_id, track_id) values ($1, $2)
         on conflict (user_id, track_id) do update set active = true`, [userId, trackId]);
     } else {
       await db.query('update enrollments set active = false where user_id = $1 and track_id = $2', [userId, trackId]);
     }
   });
+}
+
+/** Adds a guest's progress to an existing account, then removes the guest. In each subject the one further ahead wins. */
+export async function mergeGuest(db, guestId, userId) {
+  await db.query('select 1 from users where id = any($1) order by id for update', [[guestId, userId]]);
+  const { rows: ahead } = await db.query(
+    `select g.track_id from enrollments g left join enrollments u on u.user_id = $2 and u.track_id = g.track_id
+     where g.user_id = $1 and (u.track_id is null or g.current_day > u.current_day) order by g.joined_at`, [guestId, userId]);
+  for (const { track_id: trackId } of ahead) {
+    await db.query(
+      `insert into enrollments (user_id, track_id, active, current_day, last_done_on, joined_at)
+       select $2, track_id, active and (select count(*) from enrollments where user_id = $2 and active and track_id <> $3) < $4, current_day, last_done_on, joined_at
+       from enrollments where user_id = $1 and track_id = $3
+       on conflict (user_id, track_id) do update set active = excluded.active, current_day = excluded.current_day, last_done_on = excluded.last_done_on`,
+      [guestId, userId, trackId, MAX_ACTIVE]);
+    await db.query(
+      `insert into answers (user_id, question_id, correct, last_correct, saved, answered_on, reviewed_on)
+       select $2, a.question_id, a.correct, a.last_correct, a.saved, a.answered_on, a.reviewed_on
+       from answers a join questions q on q.id = a.question_id where a.user_id = $1 and q.track_id = $3
+       on conflict do nothing`, [guestId, userId, trackId]);
+  }
+  await db.query('insert into active_days (user_id, day) select $2, day from active_days where user_id = $1 on conflict do nothing', [guestId, userId]);
+  await db.query('update reports set user_id = $2 where user_id = $1', [guestId, userId]);
+  await db.query('delete from users where id = $1 and email is null', [guestId]);
 }
 
 export async function listLearned(db, userId) {
@@ -162,7 +186,7 @@ export async function listLearned(db, userId) {
 export async function setSaved(db, userId, id, saved) {
   const { rowCount } = await db.query(
     'update answers set saved = $3 where user_id = $1 and question_id = $2', [userId, id, saved]);
-  if (!rowCount) throw new UserError('Answer the question first, then you can save it.');
+  if (!rowCount) throw new UserError('Answer this question before saving it.');
 }
 
 export async function report(db, user, id, note, today) {

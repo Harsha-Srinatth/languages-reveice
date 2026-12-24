@@ -2,7 +2,7 @@ import { Q, flow, vs, table, bars, cells, layers, tree, steps } from './kit.js';
 
 export default {
   id: 'sql', name: 'SQL', field: 'Core languages', lang: 'sql',
-  blurb: 'Ask questions of a database. Needed in almost every tech job.',
+  blurb: 'Query and analyse data in databases. Required in most tech roles.',
   startNote: 'A table is like a sheet with rows and columns. Every example uses the same three small tables, shown next to the query.',
   resources: [
     ['course', 'SQLBolt', 'SQLBolt', 'https://sqlbolt.com/', 'Short lessons with practice in the browser. Best first step'],

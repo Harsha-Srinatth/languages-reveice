@@ -11,7 +11,7 @@ export async function api(path, { method = 'GET', body } = {}) {
       method, headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body && JSON.stringify(body),
     });
   } catch {
-    throw new ApiError('Could not reach Roz. Check your internet and try again.', 0);
+    throw new ApiError('Unable to connect. Check your internet connection and try again.', 0);
   }
   if (res.status === 204) return null;
   const data = await res.json().catch(() => ({}));

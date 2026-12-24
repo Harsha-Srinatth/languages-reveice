@@ -32,7 +32,7 @@ export default function QuestionPage() {
       <article className="sheet">
         <Lesson q={q} />
         <Check key={String(again)} q={q} onAnswered={refresh} />
-        {!again && q.answered !== null && <button type="button" className="btn btn-line" onClick={() => setParams({ again: '1' })}>Try this check again</button>}
+        {!again && q.answered !== null && <button type="button" className="btn btn-line" onClick={() => setParams({ again: '1' })}>Try again</button>}
         {q.answered !== null && <Report id={q.id} />}
       </article>
     </div>

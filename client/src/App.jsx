@@ -30,6 +30,9 @@ export const Wordmark = ({ to = '/' }) => (
 
 const LINKS = [['/today', 'Today'], ['/tracks', 'Subjects'], ['/revise', 'Revise'], ['/calendar', 'Calendar']];
 
+// Pages about a learner's own progress. Everything else is open to visitors.
+const OWN = /^\/(today|learn|question|revise|calendar|settings)(\/|$)/;
+
 function Shell() {
   const { user, today } = useRoz();
   const { pathname, search } = useLocation();
@@ -40,21 +43,23 @@ function Shell() {
     // After a link is followed, start keyboard and screen reader users at the new page, not the old link.
     if (first.current) first.current = false; else main.current?.focus({ preventScroll: true });
   }, [pathname]);
-  if (!user) return <Navigate to="/login" replace state={{ from: pathname + search }} />;
+  if (!user && OWN.test(pathname)) return <Navigate to="/login" replace state={{ from: pathname + search }} />;
   const links = LINKS.map(([to, name]) => <NavLink key={to} to={to}>{name}</NavLink>);
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
       <header className="top">
-        <Wordmark to="/today" />
-        <nav className="top-nav" aria-label="Main">{links}</nav>
+        <Wordmark to={user ? '/today' : '/'} />
+        {user && <nav className="top-nav" aria-label="Main">{links}</nav>}
         <div className="top-end">
-          {today && <Link to="/calendar" className="top-streak"><b>{today.streak.current}</b> day streak</Link>}
-          <NavLink to="/settings">Settings</NavLink>
+          {user && today && <Link to="/calendar" className="top-streak"><b>{today.streak.current}</b> day<span> streak</span></Link>}
+          {user && <NavLink to="/settings" className={user.guest ? 'top-wide' : undefined}>Settings</NavLink>}
+          {!user && <Link to="/login">Log in</Link>}
+          {(!user || user.guest) && <Link to="/signup" className="btn btn-main">Sign up</Link>}
         </div>
       </header>
       <main id="main" ref={main} tabIndex={-1} className="page"><Outlet /></main>
-      <nav className="tabs" aria-label="Main">{links}</nav>
+      {user && <nav className="tabs" aria-label="Main">{links}</nav>}
     </>
   );
 }
@@ -87,6 +92,10 @@ export default function App() {
     addEventListener('roz:signed-out', out);
     return () => removeEventListener('roz:signed-out', out);
   }, []);
+  /** Gives a visitor a private guest space when they start learning, so nobody has to sign up first. */
+  const beGuest = useCallback(async () => {
+    setUser(await api('/guest', { method: 'POST', body: { timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' } }));
+  }, []);
   const who = user && `${user.email} ${user.timezone}`;
   const shownFor = useRef(who);
   useEffect(() => {
@@ -104,7 +113,7 @@ export default function App() {
   // Visitors see public pages straight away. Only a learner's own pages wait for the login check.
   if (user === undefined && !PUBLIC.includes(pathname)) return error ? <main className="page"><Problem error={error} retry={check} /></main> : <Loading />;
   return (
-    <Ctx value={{ user, setUser, today, refresh, error, config }}>
+    <Ctx value={{ user, setUser, beGuest, today, refresh, error, config }}>
       <Routes>
         <Route path="/" element={user ? <Navigate to="/today" replace /> : <Landing />} />
         <Route path="/login" element={<Auth key="login" mode="login" />} />
@@ -121,7 +130,7 @@ export default function App() {
           <Route path="/revise" element={<Revise />} />
           <Route path="/calendar" element={<CalendarPage />} />
           <Route path="/settings" element={<Settings />} />
-          <Route path="*" element={<div className="empty"><h1>This page does not exist</h1><p>The link may be old or mistyped.</p><Link className="btn btn-main" to="/today">Go to today’s questions</Link></div>} />
+          <Route path="*" element={<div className="empty"><h1>This page does not exist</h1><p>The link may be incorrect or out of date.</p><Link className="btn btn-main" to="/">Go to the home page</Link></div>} />
         </Route>
       </Routes>
     </Ctx>

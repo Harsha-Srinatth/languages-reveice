@@ -2,7 +2,7 @@ import { Q, flow, loop, vs, table, cells, layers, tree, steps } from './kit.js';
 
 export default {
   id: 'javascript', name: 'JavaScript', field: 'Core languages', lang: 'javascript',
-  blurb: 'The language every browser understands, and Node.js servers too.',
+  blurb: 'The language of web browsers and Node.js servers.',
   startNote: 'You can try every example in your browser. Press F12, open the Console tab, and type.',
   resources: [
     ['course', 'JavaScript Algorithms and Data Structures', 'freeCodeCamp', 'https://www.freecodecamp.org/learn/', 'Free practice in the browser, with a certificate'],

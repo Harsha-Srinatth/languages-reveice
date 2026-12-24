@@ -2,8 +2,8 @@ import { Q, flow, vs, table, bars, cells, layers, tree, plot, steps } from './ki
 
 export default {
   id: 'data-analysis', name: 'Data Analysis', field: 'AI and data', lang: 'sql',
-  blurb: 'Excel, SQL and dashboards for data analyst jobs.',
-  startNote: 'No coding needed for the first days. If SQL is new to you, follow the SQL track along with this one.',
+  blurb: 'Excel, SQL and dashboards for data analyst roles.',
+  startNote: 'The first days need no coding. If you are new to SQL, follow the SQL subject alongside this one.',
   resources: [
     ['course', 'Google Data Analytics Certificate', 'Google', 'https://grow.google/data-analytics/', 'Full beginner path. Paid certificate, financial help available'],
     ['course', 'Excel video training', 'Microsoft', 'https://support.microsoft.com/en-us/excel', 'Free official help and lessons'],

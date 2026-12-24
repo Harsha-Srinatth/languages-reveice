@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { createApp } from '../server/app.js';
+import { sweep } from '../server/auth.js';
 import { createPool } from '../server/db/pool.js';
 import { setup } from '../server/db/setup.js';
 
@@ -276,4 +277,82 @@ test('limits: behind a host proxy, each visitor is counted separately', { skip }
     assert.ok(first.includes(429));
     assert.equal(await guess('203.0.113.6'), 401);
   } finally { app.close(); }
+});
+
+const guest = async (timezone = 'Asia/Kolkata') => {
+  const l = new Learner();
+  const r = await l.call('POST', '/guest', { timezone });
+  assert.equal(r.status, 201);
+  assert.deepEqual(r.data, { name: null, email: null, timezone, guest: true });
+  return l;
+};
+const account = { name: 'Asha', password: 'long-enough-1', timezone: 'Asia/Kolkata' };
+const newEmail = () => `t${Date.now()}${Math.random().toString(36).slice(2)}@example.com`;
+
+test('visitors can browse subjects, and only choosing one makes them a guest', { skip }, async () => {
+  const v = new Learner();
+  const { status, data } = await v.call('GET', '/tracks');
+  assert.equal(status, 200); assert.equal(data.length, 12); assert.equal(v.cookie, undefined);
+  assert.equal((await v.call('GET', '/today')).status, 401);
+  const g = await guest();
+  assert.equal((await g.call('POST', '/guest', { timezone: 'UTC' })).status, 200, 'asking twice keeps the same guest');
+  assert.equal((await g.call('GET', '/me')).data.timezone, 'Asia/Kolkata');
+});
+
+test('a guest keeps everything after signing up', { skip }, async () => {
+  setDay('2027-03-01');
+  const g = await guest(); await g.follow('python');
+  assert.equal((await g.finish('python')).streak.current, 1);
+  const taken = (await Learner.join()).email;
+  assert.equal((await g.call('POST', '/signup', { ...account, email: taken })).status, 409);
+  assert.equal((await g.today()).streak.current, 1, 'a refused sign-up changes nothing');
+
+  const old = Object.assign(new Learner(), { cookie: g.cookie }), email = newEmail();
+  const r = await g.call('POST', '/signup', { ...account, email });
+  assert.equal(r.status, 201); assert.equal(r.data.guest, false);
+  assert.equal((await old.call('GET', '/today')).status, 401, 'the guest cookie stops working');
+  setDay('2027-03-02');
+  const other = new Learner();
+  assert.equal((await other.call('POST', '/login', { email, password: account.password })).status, 200);
+  const t = await other.today();
+  assert.equal(t.streak.current, 1); assert.equal(t.sets[0].day, 2);
+});
+
+test('logging in adds guest progress to the account, and the one further ahead wins', { skip }, async () => {
+  setDay('2027-04-01');
+  const a = await Learner.join(); await a.follow('python'); await a.follow('java'); await a.finish('python');
+  const g = await guest(); await g.follow('java'); await g.follow('python'); await g.follow('sql');
+  await g.finish('java'); await g.finish('sql'); await g.answer((await g.today()).sets.find((s) => s.id === 'python').questions[0].id);
+  assert.equal((await g.call('POST', '/login', { email: a.email, password: 'long-enough-1' })).status, 200);
+  setDay('2027-04-02');
+  const t = await g.today();
+  assert.deepEqual(Object.fromEntries(t.sets.map((s) => [s.id, s.day])), { python: 2, java: 2, sql: 2 });
+  assert.equal(t.streak.current, 1);
+  for (const id of ['python', 'java', 'sql']) await g.finish(id);
+  assert.ok((await g.today()).sets.every((s) => s.doneToday), 'every merged subject can still be finished');
+});
+
+test('merging never leaves more than three active subjects', { skip }, async () => {
+  const a = await Learner.join(); for (const id of ['python', 'java', 'sql']) await a.follow(id);
+  const g = await guest(); await g.follow('nlp');
+  await g.call('POST', '/login', { email: a.email, password: 'long-enough-1' });
+  const { data } = await g.call('GET', '/tracks');
+  assert.equal(data.filter((t) => t.active).length, 3);
+  assert.equal(data.find((t) => t.id === 'nlp').currentDay, 1, 'the fourth is kept, but paused');
+});
+
+test('guests can delete their progress, have no password, and are cleaned up', { skip }, async () => {
+  const g = await guest();
+  assert.equal((await g.call('PUT', '/me/password', { password: '', next: 'long-enough-2' })).status, 400);
+  assert.equal((await g.call('DELETE', '/me')).status, 204);
+  assert.equal((await g.call('GET', '/me')).data, null);
+  const stay = await guest(), gone = await guest(), a = await Learner.join();
+  await pool.query("update users set created_at = now() - interval '90 days'");
+  await gone.call('POST', '/logout');
+  await a.call('POST', '/logout');
+  await sweep(pool);
+  assert.ok((await stay.call('GET', '/me')).data, 'an active guest stays');
+  const { rows: [{ n }] } = await pool.query('select count(*)::int n from users u where email is null and not exists (select 1 from sessions where user_id = u.id)');
+  assert.equal(n, 0);
+  assert.equal((await a.call('POST', '/login', { email: a.email, password: 'long-enough-1' })).status, 200, 'accounts are never cleaned up');
 });

@@ -2,8 +2,8 @@ import { Q, flow, vs, table, bars, cells, heat, layers, tree, plot, steps } from
 
 export default {
   id: 'nlp', name: 'NLP', field: 'AI and data', lang: 'python',
-  blurb: 'Teaching computers to read, search and understand text.',
-  startNote: 'NLP means natural language processing. A little Python is enough to follow every example.',
+  blurb: 'How computers read, search and understand text.',
+  startNote: 'NLP stands for natural language processing. Basic Python is enough to follow the examples.',
   resources: [
     ['course', 'LLM Course', 'Hugging Face', 'https://huggingface.co/learn/llm-course/chapter1/1', 'Free course on modern NLP with code'],
     ['read', 'Speech and Language Processing', 'Jurafsky and Martin', 'https://web.stanford.edu/~jurafsky/slp3/', 'The standard textbook, free online'],

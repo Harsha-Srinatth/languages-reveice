@@ -16,15 +16,15 @@ export default function Landing() {
     <div className="landing">
       <header className="top">
         <Wordmark />
-        <div className="top-end"><Link to="/login">Log in</Link><Link to="/signup" className="btn btn-main">Start free</Link></div>
+        <div className="top-end"><Link to="/login">Log in</Link><Link to="/signup" className="btn btn-main">Sign up</Link></div>
       </header>
       <main>
         <section className="hero">
           <div>
-            <h1>A few interview questions a day, in plain English</h1>
-            <p>Roz means “daily” in Hindi. Pick a subject, learn two or three questions each day with pictures, and cross off the date.</p>
-            <Link to="/signup" className="btn btn-main btn-big">Start with today’s questions</Link>
-            <p className="hero-note">Free. No experience needed.</p>
+            <h1>Daily interview practice for tech roles</h1>
+            <p>Choose a subject and learn two or three questions a day. Each one has a short explanation, a diagram and a quick check.</p>
+            <Link to="/tracks" className="btn btn-main btn-big">Start learning</Link>
+            <p className="hero-note">Free. No account needed to start.</p>
           </div>
           <Pad date={today}><Week today={today} days={[]} /></Pad>
         </section>
@@ -33,13 +33,13 @@ export default function Landing() {
         {!data && !error && <Loading />}
         {data?.question && (
           <section aria-labelledby="try">
-            <h2 id="try" className="section-title">Try one now</h2>
+            <h2 id="try" className="section-title">Sample question</h2>
             <article className="sheet"><Lesson q={data.question} heading="h3" /><Check q={data.question} demo /></article>
           </section>
         )}
 
         <section aria-labelledby="plan">
-          <h2 id="plan" className="section-title">How the days work</h2>
+          <h2 id="plan" className="section-title">How it works</h2>
           <ol className="plan">
             {DAYS.map((d) => (
               <li key={d}><span className="plan-day">{d}</span><span className="plan-dots" aria-hidden="true"><i className="is-easy" /><i className={d <= 10 ? 'is-easy' : 'is-medium'} />{d > 10 && <i className="is-hard" />}</span>
@@ -48,21 +48,21 @@ export default function Landing() {
           </ol>
           <p className="plan-key"><Level level="easy" /><Level level="medium" /><Level level="hard" /></p>
           <div className="plan-notes">
-            <p><b>Ten gentle days.</b> Two easy questions a day in each subject, starting from “what is it?”.</p>
-            <p><b>Then a real mix.</b> One easy, one medium and one hard question, like an interview.</p>
-            <p><b>Life happens.</b> Miss a day and your streak goes back to 0, but your place is kept. You carry on from the same question.</p>
+            <p><b>Days 1 to 10.</b> Two easy questions a day in each subject, starting with the fundamentals.</p>
+            <p><b>Days 11 to 15.</b> One easy, one medium and one hard question a day, followed by daily revision.</p>
+            <p><b>Missed days.</b> Your streak resets to 0, but your progress is kept and you continue from the same question.</p>
           </div>
         </section>
 
         {data && (
           <section aria-labelledby="subjects">
-            <h2 id="subjects" className="section-title">What you can learn</h2>
-            <ul className="subjects">{data.tracks.map((t) => <li key={t.id}><b>{t.name}</b><span>{t.blurb}</span></li>)}</ul>
-            <Link to="/signup" className="btn btn-main btn-big">Pick your first subject</Link>
+            <h2 id="subjects" className="section-title">Subjects</h2>
+            <ul className="subjects">{data.tracks.map((t) => <li key={t.id}><Link to={`/tracks/${t.id}`}>{t.name}</Link><span>{t.blurb}</span></li>)}</ul>
+            <Link to="/tracks" className="btn btn-main btn-big">Choose a subject</Link>
           </section>
         )}
       </main>
-      <footer className="foot"><span>Roz. A little every day.</span><Link to="/privacy">Privacy</Link></footer>
+      <footer className="foot"><span>Roz means “daily” in Hindi.</span><Link to="/privacy">Privacy</Link></footer>
     </div>
   );
 }

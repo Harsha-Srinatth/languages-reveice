@@ -2,8 +2,8 @@ import { Q, flow, loop, vs, table, bars, cells, layers, tree, plot, steps } from
 
 export default {
   id: 'agentic-ai', name: 'Agentic AI', field: 'AI and data', lang: 'python',
-  blurb: 'AI that plans, uses tools and finishes tasks.',
-  startNote: 'You only need to have used a chat assistant before. The first ten days explain every new word.',
+  blurb: 'AI systems that plan, use tools and complete tasks.',
+  startNote: 'No prior experience is needed. The first ten days introduce each new term.',
   resources: [
     ['read', 'Building effective agents', 'Anthropic', 'https://www.anthropic.com/engineering/building-effective-agents', 'Short, practical, and often mentioned in interviews'],
     ['course', 'AI Agents Course', 'Hugging Face', 'https://huggingface.co/learn/agents-course/unit0/introduction', 'Free course with a certificate'],

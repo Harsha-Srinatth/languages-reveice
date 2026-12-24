@@ -3,12 +3,13 @@ import { Loading, Problem, useRoz } from '../App.jsx';
 import { plural } from '../dates.js';
 import { useTitle } from '../useTitle.js';
 import Pad, { Week } from '../ui/Pad.jsx';
+import SaveProgress from '../ui/SaveProgress.jsx';
 import { Level } from '../ui/Question.jsx';
 
 const greet = (streak) => {
   if (streak.doneToday) return `${plural(streak.current, 'day')} in a row`;
-  if (streak.current) return `${plural(streak.current, 'day')} so far. Finish one subject today to keep it going.`;
-  return 'Finish one subject today to start a streak.';
+  if (streak.current) return `${plural(streak.current, 'day')} in a row. Complete one subject today to keep your streak.`;
+  return 'Complete one subject today to start a streak.';
 };
 
 function Set({ set }) {
@@ -18,7 +19,7 @@ function Set({ set }) {
     <section className="set">
       <div className="set-head">
         <h2><Link to={`/tracks/${set.id}`}>{set.name}</Link></h2>
-        <span>{set.mode === 'review' ? 'All days finished. Daily revision' : `Day ${set.day} of ${set.totalDays}`}</span>
+        <span>{set.mode === 'review' ? 'All days complete. Daily revision' : `Day ${set.day} of ${set.totalDays}`}</span>
       </div>
       <ol className="set-list">
         {set.questions.map((q) => (
@@ -30,7 +31,7 @@ function Set({ set }) {
         ))}
       </ol>
       {set.doneToday
-        ? <p className="set-note">Done for today. {set.mode === 'review' ? 'More to revise' : 'The next questions open'} tomorrow.</p>
+        ? <p className="set-note">Complete for today. {set.mode === 'review' ? 'More revision opens' : 'The next questions open'} tomorrow.</p>
         : <Link className="btn btn-main" to={`/learn/${set.id}`}>{started ? 'Continue' : set.mode === 'review' ? 'Start revision' : 'Start'} {set.name}</Link>}
     </section>
   );
@@ -50,18 +51,19 @@ export default function Today() {
         <p className="today-streak">{greet(streak)}</p>
       </div>
       <div className="sheet today-sheet">
-        <h1>Hello {user.name.split(' ')[0]}, here is today</h1>
+        <h1>Today’s questions</h1>
         {daysAway > 0 && !streak.doneToday && (
           <div className="away">
-            <p><b>Welcome back.</b> You missed {plural(daysAway, 'day')}, so your streak is at 0. Your questions waited for you, right where you stopped.</p>
+            <p><b>Welcome back.</b> You missed {plural(daysAway, 'day')}, so your streak has reset to 0. You can continue from where you stopped.</p>
             {recap.length > 0 && <>
-              <p>Warm up with the last ones you learned:</p>
+              <p>Review your most recent questions:</p>
               <ul>{recap.map((q) => <li key={q.id}><Link to={`/question/${q.id}?again=1`}>{q.title}</Link></li>)}</ul>
             </>}
           </div>
         )}
         {today.sets.map((s) => <Set key={s.id} set={s} />)}
-        <p className="today-more"><Link to="/tracks">Add or change subjects</Link></p>
+        {user.guest && streak.total > 0 && <SaveProgress />}
+        <p className="today-more"><Link to="/tracks">Add or change subjects</Link>{user.guest && <Link to="/settings">Settings</Link>}</p>
       </div>
     </div>
   );

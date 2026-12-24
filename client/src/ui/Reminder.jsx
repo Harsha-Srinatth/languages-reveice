@@ -17,7 +17,7 @@ export default function Reminder({ timezone }) {
   return (
     <section className="sheet" id="reminder">
       <h2>Daily reminder</h2>
-      <p>Put a repeating event in your calendar at a time that suits you.</p>
+      <p>Add a daily event to your calendar at a time you choose.</p>
       <label>Remind me at<input type="time" value={time} required onChange={(e) => setTime(e.target.value)} /></label>
       <div className="settings-row">
         <a className="btn btn-main" href={google} target="_blank" rel="noreferrer">Add to Google Calendar</a>
