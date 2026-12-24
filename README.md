@@ -23,7 +23,7 @@ Without an email key, "Forgot password" emails are printed in the terminal.
 
 ### Vercel
 
-[vercel.json](vercel.json) holds the setup. In Vercel, import this repository, add `DATABASE_URL` (the pooled Neon connection string) under Environment Variables, and deploy. Every push to `main` then updates the site, the tables and the questions.
+The live site is https://roz-learn.vercel.app. [vercel.json](vercel.json) holds the setup. In Vercel, import this repository, add `DATABASE_URL` (the pooled Neon connection string) under Environment Variables, and deploy. Every push to `main` then updates the site, the tables and the questions.
 
 After changing a setting in Vercel, redeploy for it to take effect. Request limits are counted per running copy of the server, so they are looser there than on a single server.
 
