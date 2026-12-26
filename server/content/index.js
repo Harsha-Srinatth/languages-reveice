@@ -31,6 +31,7 @@ import excel from './excel.js';
 import powerBi from './power-bi.js';
 import testing from './testing.js';
 import networking from './networking.js';
+import cyberSecurity from './cyber-security.js';
 import { advanced } from './advanced/index.js';
 
 // The order here is the order on the site.
@@ -40,7 +41,7 @@ export const tracks = [
   machineLearning, deepLearning, nlp, llmApps, transformers, fineTuning, agenticAi, guardrails, llmops, rag, vectorlessRag, mcp,
   dataScience, dataAnalysis, excel, powerBi,
   dsa, systemDesign, testing,
-  git, linux, networking, docker, cloud,
+  git, linux, networking, docker, cloud, cyberSecurity,
 ].map((t) => ({
   ...t,
   advanced: advanced[t.id],

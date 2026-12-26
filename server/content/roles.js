@@ -20,7 +20,7 @@ const ai = [
   { id: 'mlops-engineer', name: 'MLOps and LLMOps Engineer', blurb: 'Test, release and watch models, so that they keep working.', also: 'machine learning operations',
     subjects: ['python', 'git', 'linux', 'docker', 'cloud', 'machine-learning', 'llm-apps', 'llmops', 'guardrails', 'system-design'] },
   { id: 'ai-security', name: 'AI Security Engineer', blurb: 'Protect AI apps and agents from attacks and mistakes.', also: 'ai safety red team',
-    subjects: ['python', 'linux', 'llm-apps', 'rag', 'mcp', 'agentic-ai', 'guardrails', 'llmops', 'cloud'] },
+    subjects: ['python', 'linux', 'cyber-security', 'llm-apps', 'rag', 'mcp', 'agentic-ai', 'guardrails', 'llmops', 'cloud'] },
   { id: 'ai-full-stack', name: 'Full-Stack AI Developer', blurb: 'Build whole web apps with AI inside.', also: 'fullstack',
     subjects: ['html', 'css', 'javascript', 'git', 'react', 'nodejs', 'sql', 'typescript', 'llm-apps', 'rag', 'mcp', 'agentic-ai', 'guardrails', 'docker'] },
   { id: 'ai-product-manager', name: 'AI Product Manager', blurb: 'Decide what to build with AI, and measure if it works.', also: 'pm product owner',
@@ -79,6 +79,12 @@ const software = [
 ];
 
 const cloud = [
+  { id: 'security-analyst', name: 'Cyber Security Analyst', blurb: 'Watch for attacks, find out what happened, and stop it.', also: 'soc analyst information security cybersecurity infosec siem',
+    subjects: ['networking', 'cyber-security', 'linux', 'python', 'sql', 'cloud'] },
+  { id: 'ethical-hacker', name: 'Ethical Hacker (Penetration Tester)', blurb: 'Test systems with permission, and show how to repair them.', also: 'pentester pen test bug bounty red team offensive security ceh cybersecurity',
+    subjects: ['networking', 'linux', 'cyber-security', 'python', 'html', 'javascript', 'sql', 'nodejs', 'cloud'] },
+  { id: 'devsecops', name: 'DevSecOps Engineer', blurb: 'Build security into every release, without slowing the team down.', also: 'application security appsec cloud security cybersecurity',
+    subjects: ['linux', 'git', 'networking', 'cyber-security', 'docker', 'cloud', 'python', 'testing', 'system-design'] },
   { id: 'devops', name: 'DevOps Engineer', blurb: 'Release software safely and keep it running.', also: 'ci cd kubernetes release',
     subjects: ['linux', 'git', 'networking', 'docker', 'cloud', 'python', 'sql', 'system-design'] },
   { id: 'cloud-engineer', name: 'Cloud Engineer', blurb: 'Set up servers, storage and networks in the cloud.', also: 'aws azure gcp',
@@ -86,7 +92,7 @@ const cloud = [
   { id: 'sre', name: 'Site Reliability Engineer', blurb: 'Keep large systems running, and find out quickly why one stopped.', also: 'sre platform engineer production',
     subjects: ['linux', 'networking', 'python', 'docker', 'cloud', 'system-design', 'git', 'sql'] },
   { id: 'network-engineer', name: 'Network Engineer', blurb: 'Connect offices, servers and the cloud, and find out why something does not arrive.', also: 'ccna cisco routing switching noc administrator',
-    subjects: ['networking', 'linux', 'python', 'cloud', 'git'] },
+    subjects: ['networking', 'linux', 'cyber-security', 'python', 'cloud', 'git'] },
   { id: 'support-engineer', name: 'IT Support Engineer', blurb: 'Help people when their computer, account or network does not work.', also: 'technical support help desk desktop system administrator',
     subjects: ['networking', 'linux', 'excel', 'sql', 'python'] },
 ];
@@ -94,7 +100,7 @@ const cloud = [
 /** The goals under the tabs of the goals page. */
 export const areas = [
   { id: 'ai', name: 'AI', roles: ai }, { id: 'data', name: 'Data', roles: data }, { id: 'web', name: 'Web', roles: web },
-  { id: 'software', name: 'Software', roles: software }, { id: 'cloud', name: 'Cloud', roles: cloud },
+  { id: 'software', name: 'Software', roles: software }, { id: 'cloud', name: 'Cloud and security', roles: cloud },
 ];
 export const roles = areas.flatMap((a) => a.roles);
 export const roleById = (id) => roles.find((r) => r.id === id);

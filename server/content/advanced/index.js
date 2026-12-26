@@ -32,6 +32,7 @@ import excel from './excel.js';
 import powerBi from './power-bi.js';
 import testing from './testing.js';
 import networking from './networking.js';
+import cyberSecurity from './cyber-security.js';
 
 export const advanced = {
   python,
@@ -67,4 +68,5 @@ export const advanced = {
   'power-bi': powerBi,
   testing,
   networking,
+  'cyber-security': cyberSecurity,
 };

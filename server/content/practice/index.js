@@ -35,6 +35,7 @@ import excel from './excel.js';
 import powerBi from './power-bi.js';
 import testing from './testing.js';
 import networking from './networking.js';
+import cyberSecurity from './cyber-security.js';
 
 export const practice = {
   python: { lang: 'python', makers: python },
@@ -70,6 +71,7 @@ export const practice = {
   'power-bi': { lang: 'dax', makers: powerBi },
   testing: { lang: 'python', makers: testing },
   networking: { lang: 'python', makers: networking },
+  'cyber-security': { lang: 'python', makers: cyberSecurity },
 };
 
 const LEVELS = ['medium', 'hard'];

@@ -2,8 +2,8 @@
 
 A website for learning tech interview topics a little every day. *Roz* means "daily" in Hindi.
 
-- 38 goals in AI, data, web, software and cloud, such as AI Engineer, Data Analyst or Full-Stack Developer, with a search. A goal shows only the subjects it needs, in the order to learn them, and suggests the next one
-- 33 subjects. Every question has a short explanation, a diagram and a quick check
+- 41 goals in AI, data, web, software, cloud and security, such as AI Engineer, Data Analyst or Full-Stack Developer, with a search. A goal shows only the subjects it needs, in the order to learn them, and suggests the next one
+- 34 subjects. Every question has a short explanation, a diagram and a quick check
 - Days 1 to 20 have 40 written lessons for each subject: two easy questions a day, then one easy, one medium and one hard from day 11, then an interview task with a practice question from day 16
 - From day 21 there is no last day. Each day brings two new practice questions and one to revise, starting with what the learner got wrong
 - Visitors can learn without an account. Signing up keeps their progress, and unused guest data is deleted within 60 days
