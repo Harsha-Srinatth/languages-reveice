@@ -24,6 +24,7 @@ import cloud from './cloud.js';
 import rag from './rag.js';
 import vectorlessRag from './vectorless-rag.js';
 import mcp from './mcp.js';
+import guardrails from './guardrails.js';
 
 export const advanced = {
   python,
@@ -51,4 +52,5 @@ export const advanced = {
   rag,
   'vectorless-rag': vectorlessRag,
   mcp,
+  guardrails,
 };

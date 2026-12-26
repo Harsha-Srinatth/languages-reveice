@@ -27,6 +27,7 @@ import dsa from './dsa.js';
 import rag from './rag.js';
 import vectorlessRag from './vectorless-rag.js';
 import mcp from './mcp.js';
+import guardrails from './guardrails.js';
 
 export const practice = {
   python: { lang: 'python', makers: python },
@@ -54,6 +55,7 @@ export const practice = {
   rag: { lang: 'python', makers: rag },
   'vectorless-rag': { lang: 'python', makers: vectorlessRag },
   mcp: { lang: 'python', makers: mcp },
+  guardrails: { lang: 'python', makers: guardrails },
 };
 
 const LEVELS = ['medium', 'hard'];
