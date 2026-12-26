@@ -31,6 +31,7 @@ import fineTuning from './fine-tuning.js';
 import excel from './excel.js';
 import powerBi from './power-bi.js';
 import testing from './testing.js';
+import networking from './networking.js';
 
 export const advanced = {
   python,
@@ -65,4 +66,5 @@ export const advanced = {
   excel,
   'power-bi': powerBi,
   testing,
+  networking,
 };

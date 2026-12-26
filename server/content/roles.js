@@ -34,7 +34,7 @@ const data = [
     subjects: ['excel', 'data-analysis', 'sql', 'power-bi'] },
   { id: 'bi-developer', name: 'Power BI Developer', blurb: 'Build the reports and data models that a whole company uses.', also: 'business intelligence dashboard tableau',
     subjects: ['excel', 'sql', 'power-bi', 'data-analysis', 'python', 'git', 'cloud'] },
-  { id: 'product-analyst', name: 'Product Analyst', blurb: 'Find out what people do in an app, and test what makes it better.', also: 'growth ab testing marketing analyst',
+  { id: 'product-analyst', name: 'Product Analyst', blurb: 'Find out what people do in an app, and test what makes it better.', also: 'growth experiments ab test marketing analyst',
     subjects: ['sql', 'data-analysis', 'excel', 'python', 'data-science', 'power-bi'] },
   { id: 'data-scientist', name: 'Data Scientist', blurb: 'Find patterns in data and predict what comes next.', also: 'statistics research',
     subjects: ['python', 'sql', 'data-science', 'data-analysis', 'machine-learning', 'git', 'deep-learning'] },
@@ -75,16 +75,20 @@ const software = [
   { id: 'test-automation', name: 'Test Automation Engineer', blurb: 'Write programs that test other programs, on every change.', also: 'sdet selenium playwright automation tester qa',
     subjects: ['python', 'testing', 'git', 'sql', 'javascript', 'dsa', 'linux', 'docker'] },
   { id: 'solutions-architect', name: 'Solutions Architect', blurb: 'Plan how the parts of a large system work together.', also: 'cloud architect technical lead',
-    subjects: ['system-design', 'cloud', 'docker', 'linux', 'sql', 'git', 'python'] },
+    subjects: ['system-design', 'networking', 'cloud', 'docker', 'linux', 'sql', 'git', 'python'] },
 ];
 
 const cloud = [
   { id: 'devops', name: 'DevOps Engineer', blurb: 'Release software safely and keep it running.', also: 'ci cd kubernetes release',
-    subjects: ['linux', 'git', 'docker', 'cloud', 'python', 'sql', 'system-design'] },
+    subjects: ['linux', 'git', 'networking', 'docker', 'cloud', 'python', 'sql', 'system-design'] },
   { id: 'cloud-engineer', name: 'Cloud Engineer', blurb: 'Set up servers, storage and networks in the cloud.', also: 'aws azure gcp',
-    subjects: ['linux', 'cloud', 'docker', 'git', 'python', 'system-design'] },
+    subjects: ['linux', 'networking', 'cloud', 'docker', 'git', 'python', 'system-design'] },
   { id: 'sre', name: 'Site Reliability Engineer', blurb: 'Keep large systems running, and find out quickly why one stopped.', also: 'sre platform engineer production',
-    subjects: ['linux', 'python', 'docker', 'cloud', 'system-design', 'git', 'sql'] },
+    subjects: ['linux', 'networking', 'python', 'docker', 'cloud', 'system-design', 'git', 'sql'] },
+  { id: 'network-engineer', name: 'Network Engineer', blurb: 'Connect offices, servers and the cloud, and find out why something does not arrive.', also: 'ccna cisco routing switching noc administrator',
+    subjects: ['networking', 'linux', 'python', 'cloud', 'git'] },
+  { id: 'support-engineer', name: 'IT Support Engineer', blurb: 'Help people when their computer, account or network does not work.', also: 'technical support help desk desktop system administrator',
+    subjects: ['networking', 'linux', 'excel', 'sql', 'python'] },
 ];
 
 /** The goals under the tabs of the goals page. */

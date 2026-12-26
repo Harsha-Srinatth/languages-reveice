@@ -34,6 +34,7 @@ import fineTuning from './fine-tuning.js';
 import excel from './excel.js';
 import powerBi from './power-bi.js';
 import testing from './testing.js';
+import networking from './networking.js';
 
 export const practice = {
   python: { lang: 'python', makers: python },
@@ -68,6 +69,7 @@ export const practice = {
   excel: { lang: 'excel', makers: excel },
   'power-bi': { lang: 'dax', makers: powerBi },
   testing: { lang: 'python', makers: testing },
+  networking: { lang: 'python', makers: networking },
 };
 
 const LEVELS = ['medium', 'hard'];
