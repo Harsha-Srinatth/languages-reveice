@@ -44,7 +44,7 @@ try {
     [Console]::Out.WriteLine([Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([string]$answer)))
   }
 } finally {
-  if ($book) { $book.Close($false) }
+  try { if ($book) { $book.Close($false) } } catch { }        # Excel must be closed even if the workbook is broken
   $excel.Quit()
   [void][Runtime.InteropServices.Marshal]::ReleaseComObject($excel)
 }

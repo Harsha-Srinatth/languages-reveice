@@ -29,6 +29,7 @@ import llmApps from './llm-apps.js';
 import llmops from './llmops.js';
 import fineTuning from './fine-tuning.js';
 import excel from './excel.js';
+import powerBi from './power-bi.js';
 
 export const advanced = {
   python,
@@ -61,4 +62,5 @@ export const advanced = {
   llmops,
   'fine-tuning': fineTuning,
   excel,
+  'power-bi': powerBi,
 };

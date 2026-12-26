@@ -32,6 +32,7 @@ import llmApps from './llm-apps.js';
 import llmops from './llmops.js';
 import fineTuning from './fine-tuning.js';
 import excel from './excel.js';
+import powerBi from './power-bi.js';
 
 export const practice = {
   python: { lang: 'python', makers: python },
@@ -64,6 +65,7 @@ export const practice = {
   llmops: { lang: 'python', makers: llmops },
   'fine-tuning': { lang: 'python', makers: fineTuning },
   excel: { lang: 'excel', makers: excel },
+  'power-bi': { lang: 'dax', makers: powerBi },
 };
 
 const LEVELS = ['medium', 'hard'];

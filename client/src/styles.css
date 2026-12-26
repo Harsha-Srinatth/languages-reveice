@@ -225,6 +225,7 @@ code { font: 500 .875em var(--mono); background: var(--tint); padding: .1em .3em
 .sample-tables { border-top: 1.5px solid var(--ink); padding: .6rem 1rem; }
 .sample-tables summary { cursor: pointer; font-weight: 600; }
 .sample-tables > div { display: grid; gap: 1.25rem; padding: .75rem 0; }
+.sample-tables td { white-space: nowrap; }
 
 /* Check */
 .check { margin-top: 2rem; display: grid; gap: 1rem; justify-items: start; }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import tables from '../../../server/content/sql-data.js';
+import sqlTables from '../../../server/content/sql-data.js';
+import daxTables from '../../../server/content/dax-data.js';
 
 const WORDS = {
   python: 'and as assert async await break class continue def del elif else except finally for from global if import in is lambda None not or pass raise return True False try while with yield',
@@ -36,17 +37,18 @@ function colour(code, lang) {
 
 const NAMES = { python: 'Python', javascript: 'JavaScript', typescript: 'TypeScript', jsx: 'React', java: 'Java', sql: 'SQL', html: 'HTML', css: 'CSS', bash: 'Terminal', excel: 'Excel', dax: 'DAX' };
 
-function SampleTables({ code }) {
-  const used = Object.entries(tables).filter(([name]) => new RegExp(`(from|join|update)\\s+${name}\\b`, 'i').test(code));
+function SampleTables({ code, lang }) {
+  const used = lang === 'dax' ? Object.entries(daxTables)
+    : Object.entries(sqlTables).filter(([name]) => new RegExp(`(from|join|update)\\s+${name}\\b`, 'i').test(code));
   if (!used.length) return null;
   return (
     <details className="sample-tables">
-      <summary>See the {used.length === 1 ? 'table' : 'tables'} this query reads</summary>
+      <summary>See the {used.length === 1 ? 'table' : 'tables'} this {lang === 'dax' ? 'model has' : 'query reads'}</summary>
       <div>{used.map(([name, t]) => (
         <div className="v-scroll" key={name} tabIndex={0} role="region" aria-label={`${name} table`}>
           <table className="v-table"><caption>{name}</caption>
             <thead><tr>{t.columns.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
-            <tbody>{t.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c ?? <em>null</em>}</td>)}</tr>)}</tbody>
+            <tbody>{(t.shown ?? t.rows).map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c ?? <em>null</em>}</td>)}</tr>)}</tbody>
           </table>
         </div>
       ))}</div>
@@ -100,8 +102,8 @@ export default function Code({ code, output, lang }) {
     <div className="code">
       <div className="code-head"><span>{NAMES[lang] ?? 'Example'}</span><button type="button" onClick={copy}>{copied ? (rows ? 'Copied. Paste into cell A1' : 'Copied') : (rows ? 'Copy the sheet' : 'Copy')}</button></div>
       {rows ? <Sheet rows={rows} /> : <pre tabIndex={0}><code>{colour(code, lang)}</code></pre>}
-      {output != null && <div className="code-out"><span>{lang === 'sql' || rows ? 'Result' : 'Prints'}</span><pre>{output}</pre></div>}
-      {lang === 'sql' && <SampleTables code={code} />}
+      {output != null && <div className="code-out"><span>{lang === 'sql' || lang === 'dax' || rows ? 'Result' : 'Prints'}</span><pre>{output}</pre></div>}
+      {(lang === 'sql' || (lang === 'dax' && output != null)) && <SampleTables code={code} lang={lang} />}
     </div>
   );
 }
