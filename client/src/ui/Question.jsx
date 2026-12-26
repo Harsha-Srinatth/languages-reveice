@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api.js';
 import Code from './Code.jsx';
+import { m, useStart } from './motion.jsx';
 import Visual from './Visual.jsx';
 
 /** Turns `code` inside a sentence into real code text. */
@@ -30,6 +31,8 @@ export function Check({ q, onAnswered, demo = false }) {
   const [result, setResult] = useState(known ? { answer: q.check.answer, why: q.check.why } : null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const start = useStart({ opacity: 0, height: 0 });
+  const fresh = result && 'correct' in result; // answered just now, not on an earlier visit
 
   const submit = async (e) => {
     e.preventDefault();
@@ -51,7 +54,7 @@ export function Check({ q, onAnswered, demo = false }) {
         {q.check.options.map((o, i) => {
           const state = result && i === result.answer ? 'is-right' : result && i === picked ? 'is-wrong' : '';
           return (
-            <label key={o} className={state}>
+            <label key={o} className={`${state} ${fresh ? 'is-fresh' : ''}`}>
               <input type="radio" name={`check-${q.id}`} checked={picked === i} onChange={() => { setPicked(i); setError(''); }} />
               <span>{o}</span>
               {state && <b>{state === 'is-right' ? 'Correct answer' : 'Your answer'}</b>}
@@ -61,7 +64,7 @@ export function Check({ q, onAnswered, demo = false }) {
       </fieldset>
       <div aria-live="polite">
         {error && <p className="form-error">{error}</p>}
-        {result && <p className="check-why">{'correct' in result && <strong>{result.correct ? 'Correct. ' : 'Incorrect. '}</strong>}<Rich text={result.why} /></p>}
+        {result && <m.div className="check-why" initial={fresh && start} animate={{ opacity: 1, height: 'auto' }}><p>{fresh && <strong>{result.correct ? 'Correct. ' : 'Incorrect. '}</strong>}<Rich text={result.why} /></p></m.div>}
       </div>
       {!result && <button className="btn btn-main" disabled={busy}>{busy ? 'Checking…' : 'Check answer'}</button>}
     </form>

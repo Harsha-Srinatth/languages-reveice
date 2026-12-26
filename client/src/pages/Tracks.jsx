@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { roleById } from '../../../server/content/roles.js';
 import { Loading, Problem, useRoz } from '../App.jsx';
 import { api } from '../api.js';
+import { say } from '../ui/toast.jsx';
 import { useTitle } from '../useTitle.js';
 import { useApi } from '../useApi.js';
 
@@ -15,14 +16,16 @@ export function FollowButton({ track, onChange, open = false, full = false, quie
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const starting = open && !track.currentDay;
+  const set = async (active) => { await api(`/tracks/${track.id}`, { method: 'PUT', body: { active } }); await Promise.all([onChange?.(), refresh()]); };
   const toggle = async () => {
     setBusy(true); setError('');
     try {
       if (!user) await beGuest(goal);
       else if (goal && goal !== user.goal) setUser(await api('/me', { method: 'PATCH', body: { goal } }));
-      await api(`/tracks/${track.id}`, { method: 'PUT', body: { active: !track.active } });
-      await Promise.all([onChange?.(), refresh()]);
+      await set(!track.active);
       if (starting) navigate(`/learn/${track.id}`);
+      else if (track.active) say(`${track.name} is paused. Your place is kept.`, () => set(true).catch((e) => setError(e.message)));
+      else say(`${track.name} is in your daily plan.`);
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   };
   const label = track.active ? 'Pause' : track.currentDay ? 'Resume' : starting ? 'Start' : 'Add';

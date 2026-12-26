@@ -8,6 +8,8 @@ import Landing from './pages/Landing.jsx';
 import Learn from './pages/Learn.jsx';
 import { readLastVisit, saveLastVisit } from './lastVisit.js';
 import { useTitle } from './useTitle.js';
+import { GLIDE, Motion, Roll, m } from './ui/motion.jsx';
+import { Toasts } from './ui/toast.jsx';
 import Privacy from './pages/Privacy.jsx';
 import QuestionPage from './pages/QuestionPage.jsx';
 import { Forgot, Reset } from './pages/Reset.jsx';
@@ -52,22 +54,24 @@ function Shell() {
     if (first.current) first.current = false; else main.current?.focus({ preventScroll: true });
   }, [place]);
   if (!user && OWN.test(pathname)) return <Navigate to="/login" replace state={{ from: pathname + search }} />;
-  const links = LINKS.map(([to, name]) => <NavLink key={to} to={to}>{name}</NavLink>);
+  // The red line glides to the page that was opened. The top and the bottom menu each have their own.
+  const links = (menu) => LINKS.map(([to, name]) => <NavLink key={to} to={to}>{({ isActive }) => <>{isActive && <m.i className="nav-line" layoutId={menu} transition={GLIDE} />}{name}</>}</NavLink>);
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
       <header className="top">
         <Wordmark to={user ? '/today' : '/'} />
-        {user && <nav className="top-nav" aria-label="Main">{links}</nav>}
+        {user && <nav className="top-nav" aria-label="Main">{links('top')}</nav>}
         <div className="top-end">
-          {user && today && <Link to="/calendar" className="top-streak"><b>{today.streak.current}</b> day<span> streak</span></Link>}
+          {user && today && <Link to="/calendar" className="top-streak"><b><Roll value={today.streak.current} /></b> day<span> streak</span></Link>}
           {user && <NavLink to="/settings" className={user.guest ? 'top-wide' : undefined}>Settings</NavLink>}
           {!user && <Link to="/login">Log in</Link>}
           {(!user || user.guest) && <Link to="/signup" className="btn btn-main">Sign up</Link>}
         </div>
       </header>
       <main id="main" ref={main} tabIndex={-1} className="page"><Outlet /></main>
-      {user && <nav className="tabs" aria-label="Main">{links}</nav>}
+      {user && <m.nav layoutRoot className="tabs" aria-label="Main">{links('tabs')}</m.nav>}
+      <Toasts />
     </>
   );
 }
@@ -122,6 +126,7 @@ export default function App() {
   if (user === undefined && !PUBLIC.includes(pathname)) return error ? <main className="page"><Problem error={error} retry={check} /></main> : <Loading />;
   return (
     <Ctx value={{ user, setUser, beGuest, today, refresh, error, config }}>
+      <Motion>
       <Routes>
         <Route path="/" element={user ? <Navigate to="/today" replace /> : <Landing />} />
         <Route path="/login" element={<Auth key="login" mode="login" />} />
@@ -142,6 +147,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
+      </Motion>
     </Ctx>
   );
 }

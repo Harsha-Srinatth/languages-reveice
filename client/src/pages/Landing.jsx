@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
-import { areas } from '../../../server/content/roles.js';
+import { popular, roles } from '../../../server/content/roles.js';
 import { Loading, Problem, Wordmark } from '../App.jsx';
-import { deviceToday } from '../dates.js';
+import { addDays, deviceToday } from '../dates.js';
 import Pad, { Week } from '../ui/Pad.jsx';
 import { Check, Lesson } from '../ui/Question.jsx';
 import { useTitle } from '../useTitle.js';
@@ -25,18 +25,13 @@ export default function Landing() {
             <Link to="/goals" className="btn btn-main btn-big">Start learning</Link>
             <p className="hero-note">Free. No account needed.</p>
           </div>
-          <Pad date={today}><Week today={today} days={[]} /></Pad>
+          <Pad date={addDays(today, -1)} next={today}><Week today={today} days={[]} /></Pad>
         </section>
 
         <section aria-labelledby="goals">
           <h2 id="goals" className="section-title">What is your goal?</h2>
-          {areas.map((a) => (
-            <div key={a.name} className="goal-area">
-              <h3>{a.name}</h3>
-              <ul className="subjects">{a.roles.map((r) => <li key={r.id}><Link to={`/tracks?goal=${r.id}`}>{r.name}</Link></li>)}</ul>
-            </div>
-          ))}
-          <p className="page-end"><Link to="/tracks">See all subjects</Link></p>
+          <ul className="subjects">{popular.map((r) => <li key={r.id}><Link to={`/tracks?goal=${r.id}`}>{r.name}</Link></li>)}</ul>
+          <p className="page-end"><Link to="/goals">See all {roles.length} goals</Link><Link to="/tracks">See all subjects</Link></p>
         </section>
 
         <section aria-labelledby="how">

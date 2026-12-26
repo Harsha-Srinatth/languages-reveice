@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Loading, Problem, useRoz } from '../App.jsx';
 import { addDays, plural, weekday } from '../dates.js';
+import { m, useStart } from '../ui/motion.jsx';
 import Pad, { Week } from '../ui/Pad.jsx';
+import { isMilestone, party } from '../ui/party.js';
 import { Check, Lesson } from '../ui/Question.jsx';
 import Report from '../ui/Report.jsx';
 import SaveProgress from '../ui/SaveProgress.jsx';
@@ -13,17 +15,18 @@ function OneQuestion({ id, again, last, onAnswered, onNext }) {
   const { data: q, error, load } = useApi(`/questions/${id}${again ? '?again=1' : ''}`);
   const [answered, setAnswered] = useState(false);
   const next = useRef(null);
+  const start = useStart({ opacity: 0, x: 28 });
   useEffect(() => { if (answered) next.current?.focus({ preventScroll: true }); }, [answered]);
   if (error) return <Problem error={error} retry={load} />;
   if (!q) return <Loading />;
   const ready = answered || (!again && q.answered !== null);
   return (
-    <article className="sheet">
+    <m.article className="sheet" initial={start} animate={{ opacity: 1, x: 0 }}>
       <Lesson q={q} />
       <Check q={q} onAnswered={(r) => { setAnswered(true); onAnswered(r); }} />
       {ready && <button ref={next} className="btn btn-main" onClick={onNext}>{last ? 'Finish' : 'Next question'}</button>}
       {ready && <Report id={q.id} />}
-    </article>
+    </m.article>
   );
 }
 
@@ -31,6 +34,12 @@ function Finished({ set, date, streak }) {
   const { today, user } = useRoz();
   const others = today.sets.filter((s) => s.id !== set.id && !s.doneToday);
   const tomorrow = addDays(date, 1);
+  // The paper rain starts when the sheet of the calendar has been torn off.
+  useEffect(() => {
+    if (!isMilestone(streak.current)) return undefined;
+    const t = setTimeout(party, 1500);
+    return () => clearTimeout(t);
+  }, [streak]);
   return (
     <div className="finished">
       <Pad date={date} next={tomorrow}><Week today={date} days={streak.days} drawToday /></Pad>
