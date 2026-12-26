@@ -22,6 +22,7 @@ import linux from './linux.js';
 import docker from './docker.js';
 import cloud from './cloud.js';
 import rag from './rag.js';
+import vectorlessRag from './vectorless-rag.js';
 
 export const advanced = {
   python,
@@ -47,4 +48,5 @@ export const advanced = {
   docker,
   cloud,
   rag,
+  'vectorless-rag': vectorlessRag,
 };
