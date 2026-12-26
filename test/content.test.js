@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { planTrack } from '../server/content/build.js';
 import { tracks } from '../server/content/index.js';
-import { roles } from '../server/content/roles.js';
+import { findRoles, popular, roles } from '../server/content/roles.js';
 import { practice, practiceFor, questionsFrom } from '../server/content/practice/index.js';
 
 const KINDS = ['flow', 'loop', 'vs', 'table', 'bars', 'cells', 'heat', 'layers', 'tree', 'plot', 'steps'];
@@ -101,4 +101,19 @@ test('goals: every subject exists, belongs to a goal, and is listed once', () =>
     for (const s of r.subjects) assert.ok(ids.includes(s), `${r.id} needs ${s}`);
   }
   for (const id of ids) assert.ok(roles.some((r) => r.subjects.includes(id)), `${id} has no goal`);
+});
+
+test('goals: searching finds them by name, by other names and by subject', () => {
+  const first = (text) => findRoles(text)[0]?.id;
+  assert.equal(first('data analyst'), 'data-analyst');
+  assert.equal(first('Full stack'), 'full-stack');
+  assert.equal(first('fullstack'), 'full-stack');
+  assert.equal(first('sde'), 'software-engineer');
+  assert.equal(first('AWS'), 'cloud-engineer');
+  assert.equal(first('react dev'), 'frontend');
+  assert.ok(findRoles('excel').some((r) => r.id === 'business-analyst'));
+  assert.ok(findRoles('vectorless rag').length >= 5);
+  assert.deepEqual(findRoles('  '), []);
+  assert.deepEqual(findRoles('plumber'), []);
+  assert.ok(popular.every(Boolean) && new Set(popular).size === popular.length);
 });
