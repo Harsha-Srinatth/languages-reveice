@@ -26,6 +26,7 @@ import cloud from './cloud.js';
 import dsa from './dsa.js';
 import rag from './rag.js';
 import vectorlessRag from './vectorless-rag.js';
+import mcp from './mcp.js';
 
 export const practice = {
   python: { lang: 'python', makers: python },
@@ -52,6 +53,7 @@ export const practice = {
   dsa: { lang: 'python', makers: dsa },
   rag: { lang: 'python', makers: rag },
   'vectorless-rag': { lang: 'python', makers: vectorlessRag },
+  mcp: { lang: 'python', makers: mcp },
 };
 
 const LEVELS = ['medium', 'hard'];

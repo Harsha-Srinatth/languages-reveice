@@ -22,13 +22,14 @@ import docker from './docker.js';
 import cloud from './cloud.js';
 import rag from './rag.js';
 import vectorlessRag from './vectorless-rag.js';
+import mcp from './mcp.js';
 import { advanced } from './advanced/index.js';
 
 // The order here is the order on the site.
 export const tracks = [
   python, java, javascript, sql,
   html, css, typescript, react, nodejs,
-  machineLearning, deepLearning, nlp, transformers, agenticAi, rag, vectorlessRag,
+  machineLearning, deepLearning, nlp, transformers, agenticAi, rag, vectorlessRag, mcp,
   dataScience, dataAnalysis,
   dsa, systemDesign,
   git, linux, docker, cloud,
