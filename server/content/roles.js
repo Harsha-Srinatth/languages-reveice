@@ -18,9 +18,9 @@ export const roles = [
   { id: 'data-engineer', name: 'Data Engineer', blurb: 'Move, clean and store large amounts of data.',
     subjects: ['sql', 'python', 'linux', 'git', 'docker', 'cloud', 'system-design'] },
   { id: 'ml-engineer', name: 'Machine Learning Engineer', blurb: 'Train models and run them for real users.',
-    subjects: ['python', 'machine-learning', 'sql', 'git', 'deep-learning', 'dsa', 'docker', 'cloud', 'system-design'] },
+    subjects: ['python', 'machine-learning', 'sql', 'git', 'deep-learning', 'dsa', 'llmops', 'docker', 'cloud', 'system-design'] },
   { id: 'ai-engineer', name: 'AI Engineer', blurb: 'Build apps and agents on top of language models.',
-    subjects: ['python', 'git', 'llm-apps', 'machine-learning', 'deep-learning', 'nlp', 'transformers', 'rag', 'vectorless-rag', 'mcp', 'agentic-ai', 'guardrails', 'docker', 'cloud'] },
+    subjects: ['python', 'git', 'llm-apps', 'machine-learning', 'deep-learning', 'nlp', 'transformers', 'rag', 'vectorless-rag', 'mcp', 'agentic-ai', 'guardrails', 'llmops', 'docker', 'cloud'] },
   { id: 'devops', name: 'DevOps Engineer', blurb: 'Release software safely and keep it running.',
     subjects: ['linux', 'git', 'docker', 'cloud', 'python', 'sql', 'system-design'] },
 ];
