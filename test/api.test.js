@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { createApp } from '../server/app.js';
+import { tracks } from '../server/content/index.js';
 import { sweep } from '../server/auth.js';
 import { createPool } from '../server/db/pool.js';
 import { setup } from '../server/db/setup.js';
@@ -338,7 +339,7 @@ const newEmail = () => `t${Date.now()}${Math.random().toString(36).slice(2)}@exa
 test('visitors can browse subjects, and only choosing one makes them a guest', { skip }, async () => {
   const v = new Learner();
   const { status, data } = await v.call('GET', '/tracks');
-  assert.equal(status, 200); assert.equal(data.length, 22); assert.equal(v.cookie, undefined);
+  assert.equal(status, 200); assert.equal(data.length, tracks.length); assert.equal(v.cookie, undefined);
   assert.equal((await v.call('GET', '/today')).status, 401);
   const g = await guest();
   assert.equal((await g.call('POST', '/guest', { timezone: 'UTC' })).status, 200, 'asking twice keeps the same guest');

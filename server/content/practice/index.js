@@ -24,6 +24,7 @@ import linux from './linux.js';
 import docker from './docker.js';
 import cloud from './cloud.js';
 import dsa from './dsa.js';
+import rag from './rag.js';
 
 export const practice = {
   python: { lang: 'python', makers: python },
@@ -48,6 +49,7 @@ export const practice = {
   docker: { lang: 'bash', makers: docker },
   cloud: { lang: 'bash', makers: cloud },
   dsa: { lang: 'python', makers: dsa },
+  rag: { lang: 'python', makers: rag },
 };
 
 const LEVELS = ['medium', 'hard'];

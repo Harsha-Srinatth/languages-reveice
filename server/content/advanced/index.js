@@ -21,6 +21,7 @@ import git from './git.js';
 import linux from './linux.js';
 import docker from './docker.js';
 import cloud from './cloud.js';
+import rag from './rag.js';
 
 export const advanced = {
   python,
@@ -45,4 +46,5 @@ export const advanced = {
   linux,
   docker,
   cloud,
+  rag,
 };

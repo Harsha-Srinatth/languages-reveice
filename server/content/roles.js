@@ -20,7 +20,7 @@ export const roles = [
   { id: 'ml-engineer', name: 'Machine Learning Engineer', blurb: 'Train models and run them for real users.',
     subjects: ['python', 'machine-learning', 'sql', 'git', 'deep-learning', 'dsa', 'docker', 'cloud', 'system-design'] },
   { id: 'ai-engineer', name: 'AI Engineer', blurb: 'Build apps and agents on top of language models.',
-    subjects: ['python', 'git', 'machine-learning', 'deep-learning', 'nlp', 'transformers', 'agentic-ai', 'docker', 'cloud'] },
+    subjects: ['python', 'git', 'machine-learning', 'deep-learning', 'nlp', 'transformers', 'rag', 'agentic-ai', 'docker', 'cloud'] },
   { id: 'devops', name: 'DevOps Engineer', blurb: 'Release software safely and keep it running.',
     subjects: ['linux', 'git', 'docker', 'cloud', 'python', 'sql', 'system-design'] },
 ];
