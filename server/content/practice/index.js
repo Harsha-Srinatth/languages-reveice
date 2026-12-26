@@ -28,6 +28,7 @@ import rag from './rag.js';
 import vectorlessRag from './vectorless-rag.js';
 import mcp from './mcp.js';
 import guardrails from './guardrails.js';
+import llmApps from './llm-apps.js';
 
 export const practice = {
   python: { lang: 'python', makers: python },
@@ -56,6 +57,7 @@ export const practice = {
   'vectorless-rag': { lang: 'python', makers: vectorlessRag },
   mcp: { lang: 'python', makers: mcp },
   guardrails: { lang: 'python', makers: guardrails },
+  'llm-apps': { lang: 'python', makers: llmApps },
 };
 
 const LEVELS = ['medium', 'hard'];

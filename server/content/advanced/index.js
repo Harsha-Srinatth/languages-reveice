@@ -25,6 +25,7 @@ import rag from './rag.js';
 import vectorlessRag from './vectorless-rag.js';
 import mcp from './mcp.js';
 import guardrails from './guardrails.js';
+import llmApps from './llm-apps.js';
 
 export const advanced = {
   python,
@@ -53,4 +54,5 @@ export const advanced = {
   'vectorless-rag': vectorlessRag,
   mcp,
   guardrails,
+  'llm-apps': llmApps,
 };
