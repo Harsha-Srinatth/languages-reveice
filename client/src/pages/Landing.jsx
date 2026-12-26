@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { roles } from '../../../server/content/roles.js';
+import { areas } from '../../../server/content/roles.js';
 import { Loading, Problem, Wordmark } from '../App.jsx';
 import { deviceToday } from '../dates.js';
 import Pad, { Week } from '../ui/Pad.jsx';
@@ -30,7 +30,12 @@ export default function Landing() {
 
         <section aria-labelledby="goals">
           <h2 id="goals" className="section-title">What is your goal?</h2>
-          <ul className="subjects">{roles.map((r) => <li key={r.id}><Link to={`/tracks?goal=${r.id}`}>{r.name}</Link></li>)}</ul>
+          {areas.map((a) => (
+            <div key={a.name} className="goal-area">
+              <h3>{a.name}</h3>
+              <ul className="subjects">{a.roles.map((r) => <li key={r.id}><Link to={`/tracks?goal=${r.id}`}>{r.name}</Link></li>)}</ul>
+            </div>
+          ))}
           <p className="page-end"><Link to="/tracks">See all subjects</Link></p>
         </section>
 

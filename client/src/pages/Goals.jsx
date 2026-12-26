@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { roles } from '../../../server/content/roles.js';
+import { areas } from '../../../server/content/roles.js';
 import { useRoz } from '../App.jsx';
 import { api } from '../api.js';
 import { plural } from '../dates.js';
@@ -27,17 +27,22 @@ export default function Goals() {
         <p>We show you the subjects it needs, in the right order.</p>
         {error && <p className="form-error" role="alert">{error}</p>}
       </div>
-      <ul className="sheet track-list">
-        {roles.map((r) => (
-          <li key={r.id}>
-            <div>
-              <h2>{r.name}</h2>
-              <p>{r.blurb} {plural(r.subjects.length, 'subject')}.</p>
-            </div>
-            <button type="button" className={`btn ${user?.goal === r.id ? 'btn-line' : 'btn-main'}`} disabled={busy} onClick={() => choose(r.id)}>{user?.goal === r.id ? 'Chosen' : 'Choose'}<span className="sr"> {r.name}</span></button>
-          </li>
-        ))}
-      </ul>
+      {areas.map((a) => (
+        <section key={a.name} className="goal-area" aria-labelledby={`area-${a.name}`}>
+          <h2 id={`area-${a.name}`}>{a.name}</h2>
+          <ul className="sheet track-list">
+            {a.roles.map((r) => (
+              <li key={r.id}>
+                <div>
+                  <h3>{r.name}</h3>
+                  <p>{r.blurb} {plural(r.subjects.length, 'subject')}.</p>
+                </div>
+                <button type="button" className={`btn ${user?.goal === r.id ? 'btn-line' : 'btn-main'}`} disabled={busy} onClick={() => choose(r.id)}>{user?.goal === r.id ? 'Chosen' : 'Choose'}<span className="sr"> {r.name}</span></button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
       <p className="page-end"><Link to="/tracks?goal=all">See all subjects</Link></p>
     </>
   );

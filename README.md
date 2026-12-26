@@ -2,7 +2,7 @@
 
 A website for learning tech interview topics a little every day. *Roz* means "daily" in Hindi.
 
-- 11 goals, such as Full-Stack Developer or Data Analyst. A goal shows only the subjects it needs, in the order to learn them, and suggests the next one
+- 20 goals in AI, data and software, such as AI Engineer, Data Analyst or Full-Stack Developer. A goal shows only the subjects it needs, in the order to learn them, and suggests the next one
 - 31 subjects. Every question has a short explanation, a diagram and a quick check
 - Days 1 to 20 have 40 written lessons for each subject: two easy questions a day, then one easy, one medium and one hard from day 11, then an interview task with a practice question from day 16
 - From day 21 there is no last day. Each day brings two new practice questions and one to revise, starting with what the learner got wrong
@@ -77,8 +77,8 @@ Practice comes from `server/content/practice/`: 10 question makers for each subj
 | `npm test` | Content, dates and learning rules. Set `TEST_DATABASE_URL` to an empty database with "test" in its name to include the API |
 | `node --env-file=.env scripts/check-content.js python` | Runs each code sample and compares it with the output shown |
 | `node --env-file=.env scripts/check-content.js --practice=10 python` | The same for the first 10 questions of each practice maker |
+| `npm run check:links` | Opens every learning link |
 
 The Excel and Power BI samples are run in the real Excel, so checking these two subjects needs Windows with Excel 2021 or newer.
-| `npm run check:links` | Opens every learning link |
 
 Learners can report a mistake under any question. Read the reports with `npm run reports`.
