@@ -27,6 +27,7 @@ import mcp from './mcp.js';
 import guardrails from './guardrails.js';
 import llmApps from './llm-apps.js';
 import llmops from './llmops.js';
+import fineTuning from './fine-tuning.js';
 
 export const advanced = {
   python,
@@ -57,4 +58,5 @@ export const advanced = {
   guardrails,
   'llm-apps': llmApps,
   llmops,
+  'fine-tuning': fineTuning,
 };

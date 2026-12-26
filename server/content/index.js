@@ -26,13 +26,14 @@ import mcp from './mcp.js';
 import guardrails from './guardrails.js';
 import llmApps from './llm-apps.js';
 import llmops from './llmops.js';
+import fineTuning from './fine-tuning.js';
 import { advanced } from './advanced/index.js';
 
 // The order here is the order on the site.
 export const tracks = [
   python, java, javascript, sql,
   html, css, typescript, react, nodejs,
-  machineLearning, deepLearning, nlp, llmApps, transformers, agenticAi, guardrails, llmops, rag, vectorlessRag, mcp,
+  machineLearning, deepLearning, nlp, llmApps, transformers, fineTuning, agenticAi, guardrails, llmops, rag, vectorlessRag, mcp,
   dataScience, dataAnalysis,
   dsa, systemDesign,
   git, linux, docker, cloud,

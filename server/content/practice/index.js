@@ -30,6 +30,7 @@ import mcp from './mcp.js';
 import guardrails from './guardrails.js';
 import llmApps from './llm-apps.js';
 import llmops from './llmops.js';
+import fineTuning from './fine-tuning.js';
 
 export const practice = {
   python: { lang: 'python', makers: python },
@@ -60,6 +61,7 @@ export const practice = {
   guardrails: { lang: 'python', makers: guardrails },
   'llm-apps': { lang: 'python', makers: llmApps },
   llmops: { lang: 'python', makers: llmops },
+  'fine-tuning': { lang: 'python', makers: fineTuning },
 };
 
 const LEVELS = ['medium', 'hard'];
