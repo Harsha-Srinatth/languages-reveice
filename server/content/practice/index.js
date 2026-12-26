@@ -31,6 +31,7 @@ import guardrails from './guardrails.js';
 import llmApps from './llm-apps.js';
 import llmops from './llmops.js';
 import fineTuning from './fine-tuning.js';
+import excel from './excel.js';
 
 export const practice = {
   python: { lang: 'python', makers: python },
@@ -62,6 +63,7 @@ export const practice = {
   'llm-apps': { lang: 'python', makers: llmApps },
   llmops: { lang: 'python', makers: llmops },
   'fine-tuning': { lang: 'python', makers: fineTuning },
+  excel: { lang: 'excel', makers: excel },
 };
 
 const LEVELS = ['medium', 'hard'];

@@ -12,7 +12,7 @@ export const roles = [
   { id: 'software-engineer', name: 'Software Engineer', blurb: 'Prepare for coding rounds and system design interviews.',
     subjects: ['python', 'dsa', 'sql', 'git', 'linux', 'system-design'] },
   { id: 'data-analyst', name: 'Data Analyst', blurb: 'Answer business questions with data.',
-    subjects: ['sql', 'data-analysis', 'python', 'data-science'] },
+    subjects: ['excel', 'sql', 'data-analysis', 'python', 'data-science'] },
   { id: 'data-scientist', name: 'Data Scientist', blurb: 'Find patterns in data and predict what comes next.',
     subjects: ['python', 'sql', 'data-science', 'data-analysis', 'machine-learning', 'git', 'deep-learning'] },
   { id: 'data-engineer', name: 'Data Engineer', blurb: 'Move, clean and store large amounts of data.',

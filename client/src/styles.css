@@ -217,6 +217,11 @@ code { font: 500 .875em var(--mono); background: var(--tint); padding: .1em .3em
 .c-note { color: var(--ink-soft); }
 .code-out { display: grid; grid-template-columns: auto minmax(0, 1fr); background: var(--tint); border-top: 1.5px solid var(--ink); }
 .code-out > span { padding: .85rem 0 0 1rem; font-weight: 600; line-height: 1.5; }
+.code .sheet { margin: 0; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; box-shadow: none; }
+.sheet table { border-collapse: collapse; line-height: 1.4; }
+.sheet th, .sheet td { border: 1px solid var(--wall-deep); padding: .3rem .7rem; text-align: left; white-space: pre; }
+.sheet thead th, .sheet thead td, .sheet tbody th { background: var(--tint); font-weight: 600; text-align: center; }
+.sheet .is-formula { background: var(--mark); }
 .sample-tables { border-top: 1.5px solid var(--ink); padding: .6rem 1rem; }
 .sample-tables summary { cursor: pointer; font-weight: 600; }
 .sample-tables > div { display: grid; gap: 1.25rem; padding: .75rem 0; }

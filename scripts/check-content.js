@@ -1,9 +1,11 @@
 // Runs every code sample that shows an output and compares the two.
 // Usage: node --env-file=.env scripts/check-content.js [trackId ...]
 // Add --practice=20 to check the first 20 questions from each maker in server/content/practice instead.
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { availableParallelism, tmpdir } from 'node:os';
+import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import pg from 'pg';
 import { tracks as all } from '../server/content/index.js';
@@ -20,7 +22,21 @@ const exec = (cmd, args, cwd) => new Promise((resolve) => {
     (err, stdout, stderr) => resolve(err ? `FAILED: ${stderr || err.message}` : stdout));
 });
 
+// Excel is started once and gets all samples one after the other. It needs Windows with Excel 2021 or newer.
+let excel;
+function startExcel() {
+  const child = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', fileURLToPath(new URL('./excel.ps1', import.meta.url))]);
+  const waiting = [];
+  let problem = 'Excel is needed for these samples';
+  const stop = () => waiting.splice(0).forEach((done) => done(`FAILED: ${problem}`));
+  child.stderr.on('data', (d) => { problem = String(d); });
+  child.on('error', stop).on('exit', stop);
+  createInterface({ input: child.stdout }).on('line', (l) => waiting.shift()?.(Buffer.from(l, 'base64').toString('utf8')));
+  return { child, ask: (code) => new Promise((done) => { waiting.push(done); child.stdin.write(`${Buffer.from(code).toString('base64')}\n`); }) };
+}
+
 const runners = {
+  async excel(code) { return (excel ??= startExcel()).ask(code); },
   async typescript(code, dir) { await writeFile(join(dir, 'main.mts'), code); return exec('node', ['--no-warnings', '--experimental-transform-types', 'main.mts'], dir); },
   async python(code, dir) { await writeFile(join(dir, 'main.py'), code); return exec('python', ['main.py'], dir); },
   async javascript(code, dir) { await writeFile(join(dir, 'main.mjs'), code); return exec('node', ['main.mjs'], dir); },
@@ -62,5 +78,6 @@ await Promise.all(Array.from({ length: Math.max(2, Math.min(6, availableParallel
     if (got !== clean(job.q.o)) { bad++; console.log(`\n✗ ${job.t.id}/${job.q.id}\n  shown: ${JSON.stringify(clean(job.q.o))}\n  real:  ${JSON.stringify(got.slice(0, 400))}`); }
   }
 }));
+excel?.child.stdin.end(); // closes Excel
 console.log(`\n${jobs.length - bad} of ${jobs.length} code samples print exactly what the site shows.`);
 process.exitCode = bad ? 1 : 0;

@@ -28,6 +28,7 @@ import guardrails from './guardrails.js';
 import llmApps from './llm-apps.js';
 import llmops from './llmops.js';
 import fineTuning from './fine-tuning.js';
+import excel from './excel.js';
 
 export const advanced = {
   python,
@@ -59,4 +60,5 @@ export const advanced = {
   'llm-apps': llmApps,
   llmops,
   'fine-tuning': fineTuning,
+  excel,
 };
