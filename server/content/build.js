@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
+import { practiceFor } from './practice/index.js';
 
 export const EASY_DAYS = 10;   // days 1-10: two easy questions
-export const EASY_PER_DAY = 2; // after that: one easy, one medium, one hard
+export const EASY_PER_DAY = 2; // after that: one easy, one medium, one hard; then one practice question and one interview task
 
 // Authors always write the right option first. This gives each question a fixed, mixed order.
 function mixOptions(id, options) {
@@ -10,7 +11,7 @@ function mixOptions(id, options) {
   return { options: keyed.map((o) => o.text), answer: keyed.findIndex((o) => o.i === 0) };
 }
 
-function toQuestion(track, level, q) {
+export function toQuestion(track, level, q) {
   const id = `${track.id}-${q.id}`;
   const [ask, right, ...rest] = q.k;
   const why = rest.pop();
@@ -32,5 +33,7 @@ export function planTrack(track) {
   const laterEasy = easy.slice(EASY_DAYS * EASY_PER_DAY);
   const mixedDays = Math.min(laterEasy.length, medium.length, hard.length);
   for (let d = 0; d < mixedDays; d++) add(EASY_DAYS + d + 1, laterEasy[d], medium[d], hard[d]);
+  const first = EASY_DAYS + mixedDays + 1;
+  track.advanced.forEach((q, i) => add(first + i, practiceFor(track.id, first + i)[0], toQuestion(track, 'hard', q)));
   return out;
 }

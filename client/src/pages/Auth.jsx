@@ -36,7 +36,7 @@ export default function Auth({ mode }) {
       </form>
       {isNew && <p className="hint">See our <Link to="/privacy">privacy policy</Link>.</p>}
       <p>{isNew ? <>Already have an account? <Link to="/login" state={state}>Log in</Link></> : <>New to Roz? <Link to="/signup">Create an account</Link></>}</p>
-      <p><Link to={user ? '/today' : '/tracks'}>Continue without an account</Link></p>
+      <p><Link to={user ? '/today' : '/goals'}>Continue without an account</Link></p>
     </main>
   );
 }

@@ -48,7 +48,7 @@ export async function findUser(db, req, res) {
   const token = readToken(req);
   if (!token) return null;
   const { rows: [row] } = await db.query(
-    `select u.id, u.email, u.name, u.timezone, s.expires_at from sessions s join users u on u.id = s.user_id
+    `select u.id, u.email, u.name, u.timezone, u.goal, s.expires_at from sessions s join users u on u.id = s.user_id
      where s.token_hash = $1 and s.expires_at > now()`, [sha(token)]);
   if (!row) return null;
   const { expires_at: expires, ...user } = row;

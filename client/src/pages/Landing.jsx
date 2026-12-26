@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { roles } from '../../../server/content/roles.js';
 import { Loading, Problem, Wordmark } from '../App.jsx';
 import { deviceToday } from '../dates.js';
 import Pad, { Week } from '../ui/Pad.jsx';
@@ -21,30 +22,29 @@ export default function Landing() {
           <div>
             <h1>Daily interview practice for tech roles</h1>
             <p>Two or three short questions a day.</p>
-            <Link to="/tracks" className="btn btn-main btn-big">Start learning</Link>
+            <Link to="/goals" className="btn btn-main btn-big">Start learning</Link>
             <p className="hero-note">Free. No account needed.</p>
           </div>
           <Pad date={today}><Week today={today} days={[]} /></Pad>
         </section>
 
-        {error && <Problem error={error} retry={load} />}
-        {!data && !error && <Loading />}
-        {data && (
-          <section aria-labelledby="subjects">
-            <h2 id="subjects" className="section-title">Subjects</h2>
-            <ul className="subjects">{data.tracks.map((t) => <li key={t.id}><Link to={`/tracks/${t.id}`}>{t.name}</Link></li>)}</ul>
-          </section>
-        )}
+        <section aria-labelledby="goals">
+          <h2 id="goals" className="section-title">What is your goal?</h2>
+          <ul className="subjects">{roles.map((r) => <li key={r.id}><Link to={`/tracks?goal=${r.id}`}>{r.name}</Link></li>)}</ul>
+          <p className="page-end"><Link to="/tracks">See all subjects</Link></p>
+        </section>
 
         <section aria-labelledby="how">
           <h2 id="how" className="section-title">How it works</h2>
           <ol className="how">
-            <li><b>Choose a subject</b><span>Start with easy questions.</span></li>
-            <li><b>Practise every day</b><span>Harder questions begin on day 11.</span></li>
+            <li><b>Choose a goal</b><span>See the subjects it needs, in the right order.</span></li>
+            <li><b>Practise every day</b><span>Start with easy questions. New ones come every day, for as long as you want.</span></li>
             <li><b>Keep your streak</b><span>Miss a day and it resets, but your place is kept.</span></li>
           </ol>
         </section>
 
+        {error && <Problem error={error} retry={load} />}
+        {!data && !error && <Loading />}
         {data?.question && (
           <section aria-labelledby="try">
             <h2 id="try" className="section-title">Try a question</h2>

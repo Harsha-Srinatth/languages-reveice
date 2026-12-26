@@ -1,16 +1,19 @@
 // Runs every code sample that shows an output and compares the two.
 // Usage: node --env-file=.env scripts/check-content.js [trackId ...]
+// Add --practice=20 to check the first 20 questions from each maker in server/content/practice instead.
 import { execFile } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import pg from 'pg';
+import { tracks as all } from '../server/content/index.js';
 import tables from '../server/content/sql-data.js';
+import { practice, questionsFrom } from '../server/content/practice/index.js';
 
-const names = process.argv.slice(2);
-const tracks = names.length
-  ? await Promise.all(names.map((n) => import(`../server/content/${n}.js`).then((m) => m.default)))
-  : (await import('../server/content/index.js')).tracks;
+const args = process.argv.slice(2);
+const names = args.filter((a) => !a.startsWith('--'));
+const turns = Number(args.find((a) => a.startsWith('--practice='))?.split('=')[1] ?? 0);
+const tracks = all.filter((t) => !names.length || names.includes(t.id));
 
 const exec = (cmd, args, cwd) => new Promise((resolve) => {
   execFile(cmd, args, { cwd, timeout: 30_000, env: { ...process.env, PYTHONIOENCODING: 'utf-8', NO_COLOR: '1' } },
@@ -18,8 +21,10 @@ const exec = (cmd, args, cwd) => new Promise((resolve) => {
 });
 
 const runners = {
+  async typescript(code, dir) { await writeFile(join(dir, 'main.mts'), code); return exec('node', ['--no-warnings', '--experimental-transform-types', 'main.mts'], dir); },
   async python(code, dir) { await writeFile(join(dir, 'main.py'), code); return exec('python', ['main.py'], dir); },
   async javascript(code, dir) { await writeFile(join(dir, 'main.mjs'), code); return exec('node', ['main.mjs'], dir); },
+  async bash(code, dir) { await writeFile(join(dir, '.main.sh'), `${code}\nexit 0`); return exec(process.env.BASH_PATH ?? 'bash', ['.main.sh'], dir); },
   async java(code, dir) {
     const src = /class Main\b/.test(code) ? code
       : `import java.util.*;\nimport java.util.function.*;\nimport java.util.stream.*;\nimport java.util.concurrent.*;\npublic class Main { public static void main(String[] args) throws Exception {\n${code}\n} }`;
@@ -42,7 +47,10 @@ const runners = {
   },
 };
 
-const jobs = tracks.flatMap((t) => [...t.easy, ...t.medium, ...t.hard].filter((q) => q.c && q.o != null).map((q) => ({ t, q })));
+const questions = (t) => (turns
+  ? practice[t.id].makers.flatMap((m) => questionsFrom(t.id, m, turns).map((q, i) => ({ ...q, id: `${m.id} ${i + 1}` })))
+  : [...t.easy, ...t.medium, ...t.hard, ...t.advanced]);
+const jobs = tracks.flatMap((t) => questions(t).filter((q) => q.c && q.o != null).map((q) => ({ t, q })));
 const clean = (s) => s.replace(/\r/g, '').split('\n').map((l) => l.trimEnd()).join('\n').trim();
 let bad = 0;
 const work = [...jobs];

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { checkPassword, createReset, endSession, findUser, hashPassword, requireUser, setPassword, startSession, useReset } from './auth.js';
 import { isTimezone, localDate } from './dates.js';
 import { tx } from './db/pool.js';
+import { roleById } from './content/roles.js';
 import * as learning from './learning.js';
 
 const SAMPLE_ID = 'python-list-vs-tuple';
@@ -17,6 +18,7 @@ const timezone = z.string().max(64).refine(isTimezone, 'Unknown timezone.');
 const name = z.string().trim().min(1, 'Enter your name.').max(60, 'Use a shorter name.');
 const email = z.string().trim().toLowerCase().max(254).pipe(z.email('Enter a valid email, like you@example.com.'));
 const newPassword = z.string().min(8, 'Use a password with at least 8 characters.').max(128, 'Use a password with no more than 128 characters.');
+const goal = z.string().refine((id) => Boolean(roleById(id)), 'Choose one of the goals.');
 const signup = z.object({
   name,
   email,
@@ -51,7 +53,7 @@ export function createApp({ pool, now = () => new Date(), limits = true, mailer 
   const passwordLimit = limit(15, 10, 'Too many attempts. Try again in 15 minutes.', { keyGenerator: byUser });
   const reportLimit = limit(60, 20, 'You have reached the report limit. Try again in an hour.', { keyGenerator: (req) => (req.user.email ? req.user.id : byAddress(req)) });
   const guestLimit = limit(15, 300, 'Too many new visitors from your network. Try again in 15 minutes.');
-  const publicUser = (u) => ({ name: u.name, email: u.email, timezone: u.timezone, guest: !u.email });
+  const publicUser = (u) => ({ name: u.name, email: u.email, timezone: u.timezone, goal: u.goal, guest: !u.email });
   const user = requireUser(pool);
   const NO_PASSWORD = 'A guest has no password. Create an account first.';
   /** Starts a session on an account, and brings along whatever was learned on this device as a guest. */
@@ -72,10 +74,10 @@ export function createApp({ pool, now = () => new Date(), limits = true, mailer 
 
   // Lets a visitor learn before signing up. Called when they pick their first subject, never for just looking around.
   api.post('/guest', guestLimit, async (req, res) => {
-    const data = z.object({ timezone }).parse(req.body);
+    const data = z.object({ timezone, goal: goal.optional() }).parse(req.body);
     const current = await findUser(pool, req, res);
     if (current) return res.json(publicUser(current));
-    const { rows: [u] } = await pool.query('insert into users (timezone) values ($1) returning *', [data.timezone]);
+    const { rows: [u] } = await pool.query('insert into users (timezone, goal) values ($1, $2) returning *', [data.timezone, data.goal ?? null]);
     await startSession(pool, res, u.id);
     res.status(201).json(publicUser(u));
   });
@@ -143,8 +145,7 @@ export function createApp({ pool, now = () => new Date(), limits = true, mailer 
   let sample = { until: 0 };
   api.get('/sample', async (_req, res) => {
     if (sample.until < Date.now()) {
-      const [question, tracks] = await Promise.all([learning.getSample(pool, SAMPLE_ID), learning.listTracks(pool)]);
-      sample = { until: Date.now() + 10 * 60_000, data: { question, tracks: tracks.map(({ id, name, field, blurb, totalQuestions }) => ({ id, name, field, blurb, totalQuestions })) } };
+      sample = { until: Date.now() + 10 * 60_000, data: { question: await learning.getSample(pool, SAMPLE_ID) } };
     }
     res.set('Cache-Control', SHARED).json(sample.data);
   });
@@ -152,10 +153,10 @@ export function createApp({ pool, now = () => new Date(), limits = true, mailer 
   // null means "not logged in", which is normal for a visitor.
   api.get('/me', async (req, res) => { const u = await findUser(pool, req, res); res.json(u && publicUser(u)); });
   api.patch('/me', user, async (req, res) => {
-    const data = z.object({ name: name.optional(), timezone: timezone.optional() }).parse(req.body);
+    const data = z.object({ name: name.optional(), timezone: timezone.optional(), goal: goal.optional() }).parse(req.body);
     const { rows: [u] } = await pool.query(
-      'update users set name = coalesce($2, name), timezone = coalesce($3, timezone) where id = $1 returning *',
-      [req.user.id, data.name ?? null, data.timezone ?? null]);
+      'update users set name = coalesce($2, name), timezone = coalesce($3, timezone), goal = coalesce($4, goal) where id = $1 returning *',
+      [req.user.id, data.name ?? null, data.timezone ?? null, data.goal ?? null]);
     res.json(publicUser(u));
   });
   const confirmPassword = async (req, password) => {
@@ -208,7 +209,7 @@ export function createApp({ pool, now = () => new Date(), limits = true, mailer 
 
   app.get('/robots.txt', (_req, res) => res.type('text').send(`User-agent: *\nDisallow: /api/\n${siteUrl && `Sitemap: ${siteUrl}/sitemap.xml\n`}`));
   app.get('/sitemap.xml', (_req, res) => res.type('application/xml').send(
-    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', '/tracks', '/signup', '/privacy'].map((p) => `<url><loc>${siteUrl}${p}</loc></url>`).join('')}</urlset>`));
+    `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['/', '/goals', '/tracks', '/signup', '/privacy'].map((p) => `<url><loc>${siteUrl}${p}</loc></url>`).join('')}</urlset>`));
 
   if (existsSync(`${dist}/index.html`)) {
     const page = readFileSync(`${dist}/index.html`, 'utf8').replaceAll('__SITE_URL__', siteUrl);

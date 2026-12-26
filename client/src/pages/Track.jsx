@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { Loading, NotFound, Problem, useRoz } from '../App.jsx';
 import { plural } from '../dates.js';
 import Plan from '../ui/Plan.jsx';
@@ -11,6 +11,7 @@ const KIND = { course: 'Course', video: 'Video', read: 'Reading', practice: 'Pra
 export default function Track() {
   const { trackId } = useParams();
   const { user, today } = useRoz();
+  const { state } = useLocation();
   const tracks = useApi('/tracks');
   const learned = useApi(user ? '/learned' : null);
   useTitle(tracks.data?.find((x) => x.id === trackId)?.name ?? 'Subject');
@@ -28,13 +29,13 @@ export default function Track() {
         {!t.currentDay && <p className="hint">{t.startNote}</p>}
         <div className="track-actions">
           {set && !set.doneToday && <Link className="btn btn-main" to={`/learn/${t.id}`}>Today’s questions</Link>}
-          <FollowButton track={t} onChange={tracks.load} open />
+          <FollowButton track={t} onChange={tracks.load} open goal={state?.goal} />
           {answered > 0 && <Link to={`/revise?subject=${t.id}`}>Revise {plural(answered, 'question')}</Link>}
         </div>
       </div>
       <section>
-        <h2>{t.totalDays}-day plan</h2>
-        <Plan total={t.totalDays} current={t.currentDay ?? 0} />
+        <h2>Daily plan</h2>
+        <Plan lessonDays={t.lessonDays} current={t.currentDay ?? 0} />
       </section>
       <section>
         <h2>Learn more</h2>

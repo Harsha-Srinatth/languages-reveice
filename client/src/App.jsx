@@ -3,6 +3,7 @@ import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation } from 'rea
 import { api } from './api.js';
 import Auth from './pages/Auth.jsx';
 import CalendarPage from './pages/CalendarPage.jsx';
+import Goals from './pages/Goals.jsx';
 import Landing from './pages/Landing.jsx';
 import Learn from './pages/Learn.jsx';
 import { readLastVisit, saveLastVisit } from './lastVisit.js';
@@ -42,13 +43,14 @@ const OWN = /^\/(today|learn|question|revise|calendar|settings)(\/|$)/;
 function Shell() {
   const { user, today } = useRoz();
   const { pathname, search } = useLocation();
+  const place = `${pathname} ${new URLSearchParams(search).get('goal') ?? ''}`;
   const main = useRef(null);
   const first = useRef(true);
   useEffect(() => {
     window.scrollTo(0, 0);
     // After a link is followed, start keyboard and screen reader users at the new page, not the old link.
     if (first.current) first.current = false; else main.current?.focus({ preventScroll: true });
-  }, [pathname]);
+  }, [place]);
   if (!user && OWN.test(pathname)) return <Navigate to="/login" replace state={{ from: pathname + search }} />;
   const links = LINKS.map(([to, name]) => <NavLink key={to} to={to}>{name}</NavLink>);
   return (
@@ -99,8 +101,8 @@ export default function App() {
     return () => removeEventListener('roz:signed-out', out);
   }, []);
   /** Gives a visitor a private guest space when they start learning, so nobody has to sign up first. */
-  const beGuest = useCallback(async () => {
-    setUser(await api('/guest', { method: 'POST', body: { timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' } }));
+  const beGuest = useCallback(async (goal) => {
+    setUser(await api('/guest', { method: 'POST', body: { goal, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' } }));
   }, []);
   const who = user && `${user.email} ${user.timezone}`;
   const shownFor = useRef(who);
@@ -130,6 +132,7 @@ export default function App() {
         <Route element={<Shell />}>
           <Route path="/today" element={<Today />} />
           <Route path="/learn/:trackId" element={<Learn />} />
+          <Route path="/goals" element={<Goals />} />
           <Route path="/tracks" element={<Tracks />} />
           <Route path="/tracks/:trackId" element={<Track />} />
           <Route path="/question/:id" element={<QuestionPage />} />

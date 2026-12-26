@@ -255,9 +255,12 @@ code { font: 500 .875em var(--mono); background: var(--tint); padding: .1em .3em
 .track-list { padding-block: .5rem; }
 .track-list li { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding: 1.1rem 0; line-height: 1.45; }
 .track-list li + li { border-top: 1.5px solid var(--wall-deep); }
-.track-list h3 a { text-decoration: none; }
-.track-list h3 a:hover { text-decoration: underline; }
+.track-list h2 { font-size: 1.25rem; }
+.track-list :is(h2, h3) a { text-decoration: none; }
+.track-list :is(h2, h3) a:hover { text-decoration: underline; }
 .track-list p { color: var(--ink-soft); }
+.track-list li > .btn { flex: none; min-width: 6rem; }
+.page-end { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: 1.5rem; }
 .follow { flex: none; max-width: 15rem; display: grid; justify-items: end; gap: .4rem; line-height: 1.35; }
 .follow .btn { min-width: 6rem; }
 .page-head .follow { justify-items: start; max-width: 28rem; }
@@ -275,7 +278,10 @@ code { font: 500 .875em var(--mono); background: var(--tint); padding: .1em .3em
 .plan-dots .is-easy { background: var(--leaf); }
 .plan-dots .is-medium { background: var(--amber); }
 .plan-dots .is-hard { background: var(--red); }
-.plan-key { display: flex; gap: 1.5rem; margin-top: .8rem; }
+.plan-dots .is-revise { border: 2px solid var(--ink); }
+.plan-key { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: .8rem; }
+.plan-key .plan-dots { align-items: center; gap: .4rem; font-size: 1rem; font-weight: 500; color: var(--ink-soft); }
+.plan-next { margin-top: .4rem; color: var(--ink-soft); }
 .resources { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0 2.5rem; }
 .resources li { padding: .7rem 0; border-top: 1px solid #a9bfa0; line-height: 1.4; }
 .resources a { font-weight: 700; }

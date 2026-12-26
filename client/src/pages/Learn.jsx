@@ -36,8 +36,8 @@ function Finished({ set, date, streak }) {
       <Pad date={date} next={tomorrow}><Week today={date} days={streak.days} drawToday /></Pad>
       <div>
         <h1>{weekday(date)} complete</h1>
-        <p>{set.name}{set.mode === 'learn' ? `, day ${set.day}` : ' revision'} done. Streak: {plural(streak.current, 'day')}.</p>
-        <p>{set.mode === 'learn' && set.day >= set.totalDays ? `You finished every day of ${set.name}. Daily revision starts on ${weekday(tomorrow)}.` : `New questions open on ${weekday(tomorrow)}.`}</p>
+        <p>{set.name}, day {set.day} done. Streak: {plural(streak.current, 'day')}.</p>
+        <p>New questions open on {weekday(tomorrow)}.</p>
         <div className="finished-links">
           {others.map((s) => <Link key={s.id} className="btn btn-main" to={`/learn/${s.id}`}>Next: {s.name}</Link>)}
           <Link className="btn btn-line" to="/today">Back to today</Link>
@@ -68,10 +68,10 @@ function Session({ set, date, onNewDay }) {
     <div className="learn">
       <div className="learn-top">
         <Link to="/today">Back</Link>
-        <span>{plan.name}, {i + 1} of {plan.questions.length}</span>
+        <span>{plan.name}, {i + 1} of {plan.questions.length}{q.revise && ', revision'}</span>
         <span className="learn-pips" aria-hidden="true">{plan.questions.map((x, k) => <i key={x.id} className={k < i ? 'is-past' : k === i ? 'is-on' : ''} />)}</span>
       </div>
-      <OneQuestion key={q.id} id={q.id} again={plan.mode === 'review'} last={last}
+      <OneQuestion key={q.id} id={q.id} again={Boolean(q.revise)} last={last}
         onAnswered={(r) => { setStreak(r.streak); refresh(); }}
         onNext={() => (last ? setFinished(date) : setI(i + 1))} />
     </div>

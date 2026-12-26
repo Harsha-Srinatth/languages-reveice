@@ -9,6 +9,8 @@ create table if not exists users (
 create unique index if not exists users_email_key on users (lower(email));
 -- A guest is a user without an email. Signing up fills in the same row, so all progress stays.
 alter table users alter column email drop not null, alter column name drop not null, alter column password_hash drop not null;
+-- One of the ids in server/content/roles.js, or null.
+alter table users add column if not exists goal text;
 
 create table if not exists sessions (
   token_hash text primary key,
@@ -36,6 +38,8 @@ create table if not exists questions (
   title    text not null,
   body     jsonb not null
 );
+-- Practice made for the days after the written lessons. See server/content/practice.
+alter table questions add column if not exists generated boolean not null default false;
 create index if not exists questions_day_idx on questions (track_id, day, slot);
 
 -- current_day only moves when a set is finished, never because time passed.

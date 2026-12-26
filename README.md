@@ -2,8 +2,10 @@
 
 A website for learning tech interview topics a little every day. *Roz* means "daily" in Hindi.
 
-- 12 subjects, 35 questions each (420 in total), each with a short explanation, a diagram and a quick check
-- Days 1 to 10: two easy questions. Days 11 to 15: one easy, one medium, one hard. After that: three revision questions a day
+- 11 goals, such as Full-Stack Developer or Data Analyst. A goal shows only the subjects it needs, in the order to learn them, and suggests the next one
+- 22 subjects. Every question has a short explanation, a diagram and a quick check
+- Days 1 to 20 have 40 written lessons for each subject: two easy questions a day, then one easy, one medium and one hard from day 11, then an interview task with a practice question from day 16
+- From day 21 there is no last day. Each day brings two new practice questions and one to revise, starting with what the learner got wrong
 - Visitors can learn without an account. Signing up keeps their progress, and unused guest data is deleted within 60 days
 - Finish one subject to keep the streak. Miss a full day and it goes to 0, but the questions wait where you stopped
 
@@ -66,12 +68,15 @@ Brevo can also block servers it does not know, and free hosts change address. If
 
 ## Change the questions
 
-Each subject is one file in `server/content/`. Write the correct option first in `k`; the site shuffles the options.
+Each subject is one file in `server/content/`, and its five interview tasks are in `server/content/advanced/`. The goals are in `server/content/roles.js`. Write the correct option first in `k`; the site shuffles the options. Adding a full day of lessons (one easy, one medium, one hard) moves the start of practice one day later.
+
+Practice comes from `server/content/practice/`: 10 question makers for each subject. A maker picks new numbers and works out the right answer in code, so practice is free and never runs out. Each one is used about every fifth day, and none asks the same check twice in three years. To add variety, add a maker. This also changes which practice comes on days nobody has reached yet. Days already reached stay the same.
 
 | Command | What it checks |
 | --- | --- |
 | `npm test` | Content, dates and learning rules. Set `TEST_DATABASE_URL` to an empty database with "test" in its name to include the API |
 | `node --env-file=.env scripts/check-content.js python` | Runs each code sample and compares it with the output shown |
+| `node --env-file=.env scripts/check-content.js --practice=10 python` | The same for the first 10 questions of each practice maker |
 | `npm run check:links` | Opens every learning link |
 
 Learners can report a mistake under any question. Read the reports with `npm run reports`.

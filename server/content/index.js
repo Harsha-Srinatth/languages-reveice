@@ -2,6 +2,11 @@ import python from './python.js';
 import java from './java.js';
 import javascript from './javascript.js';
 import sql from './sql.js';
+import html from './html.js';
+import css from './css.js';
+import typescript from './typescript.js';
+import react from './react.js';
+import nodejs from './nodejs.js';
 import machineLearning from './machine-learning.js';
 import deepLearning from './deep-learning.js';
 import nlp from './nlp.js';
@@ -9,15 +14,24 @@ import transformers from './transformers.js';
 import agenticAi from './agentic-ai.js';
 import dataScience from './data-science.js';
 import dataAnalysis from './data-analysis.js';
+import dsa from './dsa.js';
 import systemDesign from './system-design.js';
+import git from './git.js';
+import linux from './linux.js';
+import docker from './docker.js';
+import cloud from './cloud.js';
+import { advanced } from './advanced/index.js';
 
 // The order here is the order on the site.
 export const tracks = [
   python, java, javascript, sql,
+  html, css, typescript, react, nodejs,
   machineLearning, deepLearning, nlp, transformers, agenticAi,
   dataScience, dataAnalysis,
-  systemDesign,
+  dsa, systemDesign,
+  git, linux, docker, cloud,
 ].map((t) => ({
   ...t,
+  advanced: advanced[t.id],
   resources: t.resources.map(([kind, title, by, url, why]) => ({ kind, title, by, url, why })),
 }));

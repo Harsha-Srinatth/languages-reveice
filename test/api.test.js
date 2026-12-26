@@ -127,24 +127,70 @@ test('missing days: streak goes to 0, questions wait, and a recap is offered', {
   assert.equal((await l.finish('python')).streak.current, 1);
 });
 
-test('day 11 brings one easy, one medium, one hard; after day 15 it becomes revision', { skip }, async () => {
+const dayOf = (n) => new Date(Date.UTC(2026, 2, n)).toISOString().slice(0, 10); // day 1 is 2026-03-01
+const jumpTo = async (l, track, day) => {
+  await pool.query(
+    `insert into answers (user_id, question_id, correct, last_correct, answered_on, reviewed_on)
+     select u.id, q.id, true, true, date '2026-02-01' + q.day, date '2026-02-01' + q.day from users u, questions q
+     where u.email = $1 and q.track_id = $2 and q.day <= 20`, [l.email, track]);
+  await pool.query('update enrollments set current_day = $3 where track_id = $2 and user_id = (select id from users where email = $1)', [l.email, track, day]);
+};
+
+test('learning never ends: lessons to day 20, then two new questions and one to revise every day', { skip }, async () => {
   const l = await (setDay('2026-03-01'), Learner.join());
   await l.follow('nlp');
-  for (let d = 1; d <= 15; d++) {
-    setDay(`2026-03-${String(d).padStart(2, '0')}`);
+  const seen = new Set();
+  for (let d = 1; d <= 45; d++) {
+    setDay(dayOf(d));
     const set = (await l.today()).sets[0];
-    assert.equal(set.day, d);
-    assert.deepEqual(set.questions.map((q) => q.level), d <= 10 ? ['easy', 'easy'] : ['easy', 'medium', 'hard']);
-    assert.equal((await l.finish('nlp')).setDone, true);
+    assert.equal(set.day, d); assert.equal(set.doneToday, false);
+    assert.deepEqual(set.questions.map((q) => q.level).slice(0, d <= 10 ? 2 : d <= 15 ? 3 : 2), d <= 10 ? ['easy', 'easy'] : d <= 15 ? ['easy', 'medium', 'hard'] : ['medium', 'hard']);
+    assert.deepEqual(set.questions.map((q) => Boolean(q.revise)), d <= 10 || (d > 15 && d <= 20) ? [false, false] : d <= 15 ? [false, false, false] : [false, false, true]);
+    for (const q of set.questions) {
+      assert.equal(seen.has(q.id), Boolean(q.revise), `day ${d}: new questions are new, and revision is not`);
+      assert.equal(q.done, false);
+      seen.add(q.id);
+    }
+    const end = await l.finish('nlp');
+    assert.equal(end.setDone, true); assert.equal(end.streak.current, d);
+    const after = (await l.today()).sets[0];
+    assert.equal(after.day, d); assert.ok(after.doneToday && after.questions.every((q) => q.done));
   }
-  setDay('2026-03-16');
-  const set = (await l.today()).sets[0];
-  assert.equal(set.mode, 'review'); assert.equal(set.questions.length, 3); assert.equal(set.doneToday, false);
-  const end = await l.finish('nlp');
-  assert.equal(end.setDone, true); assert.equal(end.streak.current, 16);
-  setDay('2026-03-17');
+});
+
+test('practice days need the revision too, in any order, and wrong answers come back first', { skip }, async () => {
+  const l = await (setDay('2026-03-01'), Learner.join());
+  await l.follow('sql'); await jumpTo(l, 'sql', 200);
+  await pool.query("update answers set last_correct = false where question_id = 'sql-group-by' and user_id = (select id from users where email = $1)", [l.email]);
+  const [a, b, old] = (await l.today()).sets[0].questions;
+  assert.equal(old.id, 'sql-group-by'); assert.equal(old.revise, true);
+  assert.equal((await l.answer(a.id)).data.setDone, false);
+  assert.equal((await l.answer(b.id)).data.setDone, false, 'the new ones alone are not enough');
+  assert.deepEqual((await l.today()).sets[0].questions.map((q) => q.done), [true, true, false]);
+  const { rows: [{ right }] } = await pool.query("select (body->'check'->>'answer')::int as right from questions where id = $1", [old.id]);
+  assert.equal((await l.answer(old.id, (right + 1) % 3)).data.setDone, true);
+  setDay('2026-03-02');
   const next = (await l.today()).sets[0];
-  assert.ok(next.questions.every((q) => !set.questions.some((p) => p.id === q.id)) || next.questions.some((q) => !q.done));
+  assert.equal(next.day, 201); assert.equal(next.questions[2].id, 'sql-group-by', 'still wrong, so it is asked again');
+  assert.equal((await l.answer(next.questions[2].id, right)).data.setDone, false);
+  assert.equal((await l.finish('sql')).setDone, true, 'revising first works too');
+  setDay('2026-03-03');
+  assert.notEqual((await l.today()).sets[0].questions[2].id, 'sql-group-by', 'right now, so others get a turn');
+});
+
+test('practice is the same for everyone, stays locked until its day, and survives a new deploy', { skip }, async () => {
+  setDay('2026-03-01');
+  const learners = await Promise.all([Learner.join(), Learner.join(), Learner.join()]);
+  await Promise.all(learners.map(async (l) => { await l.follow('java'); await jumpTo(l, 'java', 90); }));
+  const ids = (await Promise.all(learners.map((l) => l.today()))).map((t) => t.sets[0].questions.slice(0, 2).map((q) => q.id));
+  assert.deepEqual(ids[1], ids[0]); assert.deepEqual(ids[2], ids[0]);
+  const early = await Learner.join(); await early.follow('java');
+  assert.equal((await early.call('GET', `/questions/${ids[0][0]}`)).status, 403);
+  const q = (await learners[0].call('GET', `/questions/${ids[0][0]}`)).data;
+  assert.ok(q.title && q.visual && q.code && q.check.options.length === 3); assert.equal(q.check.answer, undefined);
+  await setup(pool);
+  assert.deepEqual((await learners[0].today()).sets[0].questions.slice(0, 2).map((x) => x.id), ids[0]);
+  assert.equal((await learners[0].call('GET', '/tracks')).data.find((t) => t.id === 'java').lessonDays, 20);
 });
 
 test('double clicks do not skip a day', { skip }, async () => {
@@ -283,7 +329,7 @@ const guest = async (timezone = 'Asia/Kolkata') => {
   const l = new Learner();
   const r = await l.call('POST', '/guest', { timezone });
   assert.equal(r.status, 201);
-  assert.deepEqual(r.data, { name: null, email: null, timezone, guest: true });
+  assert.deepEqual(r.data, { name: null, email: null, timezone, goal: null, guest: true });
   return l;
 };
 const account = { name: 'Asha', password: 'long-enough-1', timezone: 'Asia/Kolkata' };
@@ -292,7 +338,7 @@ const newEmail = () => `t${Date.now()}${Math.random().toString(36).slice(2)}@exa
 test('visitors can browse subjects, and only choosing one makes them a guest', { skip }, async () => {
   const v = new Learner();
   const { status, data } = await v.call('GET', '/tracks');
-  assert.equal(status, 200); assert.equal(data.length, 12); assert.equal(v.cookie, undefined);
+  assert.equal(status, 200); assert.equal(data.length, 22); assert.equal(v.cookie, undefined);
   assert.equal((await v.call('GET', '/today')).status, 401);
   const g = await guest();
   assert.equal((await g.call('POST', '/guest', { timezone: 'UTC' })).status, 200, 'asking twice keeps the same guest');
@@ -355,4 +401,31 @@ test('guests can delete their progress, have no password, and are cleaned up', {
   const { rows: [{ n }] } = await pool.query('select count(*)::int n from users u where email is null and not exists (select 1 from sessions where user_id = u.id)');
   assert.equal(n, 0);
   assert.equal((await a.call('POST', '/login', { email: a.email, password: 'long-enough-1' })).status, 200, 'accounts are never cleaned up');
+});
+
+test('a goal suggests the next subject, one at a time, and only while there is room', { skip }, async () => {
+  setDay('2027-05-01');
+  const l = await Learner.join();
+  await l.follow('html');
+  assert.equal((await l.today()).next, null, 'no goal, no suggestion');
+  assert.equal((await l.call('PATCH', '/me', { goal: 'astronaut' })).status, 400);
+  assert.equal((await l.call('PATCH', '/me', { goal: 'frontend' })).data.goal, 'frontend');
+  assert.deepEqual((await l.today()).next, { id: 'css', name: 'CSS', goal: 'Frontend Developer' });
+  await l.follow('css'); await l.follow('css', false);
+  assert.equal((await l.today()).next.id, 'javascript', 'a paused subject is not suggested again');
+  await l.follow('javascript'); await l.follow('css');
+  assert.equal((await l.today()).next, null, 'three subjects are enough');
+  assert.equal((await l.call('PATCH', '/me', { name: 'Ravi' })).data.goal, 'frontend', 'other changes keep the goal');
+});
+
+test('a guest’s goal is kept when signing up, and never replaces the goal of an account', { skip }, async () => {
+  const start = async (goal) => { const g = new Learner(); assert.equal((await g.call('POST', '/guest', { timezone: 'UTC', goal })).data.goal, goal); return g; };
+  const g = await start('devops');
+  assert.equal((await g.call('POST', '/signup', { ...account, email: newEmail() })).data.goal, 'devops');
+  const a = await Learner.join();
+  await (await start('data-analyst')).call('POST', '/login', { email: a.email, password: 'long-enough-1' });
+  assert.equal((await a.call('GET', '/me')).data.goal, 'data-analyst');
+  await (await start('frontend')).call('POST', '/login', { email: a.email, password: 'long-enough-1' });
+  assert.equal((await a.call('GET', '/me')).data.goal, 'data-analyst');
+  assert.equal((await new Learner().call('POST', '/guest', { timezone: 'UTC', goal: 'astronaut' })).status, 400);
 });

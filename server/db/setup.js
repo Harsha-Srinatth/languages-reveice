@@ -24,7 +24,9 @@ export async function setup(pool) {
          on conflict (id) do update set level=excluded.level, day=excluded.day, slot=excluded.slot, title=excluded.title, body=excluded.body`,
         [t.id, JSON.stringify(rows)]);
       // Removed from the content files: take out of the plan, but keep learners' history.
-      await db.query('update questions set day = null, slot = null where track_id = $1 and id <> all($2)', [t.id, plan.map((q) => q.id)]);
+      await db.query('update questions set day = null, slot = null where track_id = $1 and not generated and id <> all($2)', [t.id, plan.map((q) => q.id)]);
+      // New lessons take over days that had practice before.
+      await db.query('update questions set day = null, slot = null where track_id = $1 and generated and day <= $2', [t.id, Math.max(...plan.map((q) => q.day))]);
       count += plan.length;
     }
     return { tracks: tracks.length, questions: count };

@@ -1,9 +1,10 @@
 import { tx } from './db/pool.js';
+import { roleById } from './content/roles.js';
+import { practiceFor } from './content/practice/index.js';
 import { daysBetween, streaks } from './dates.js';
 
 export const MAX_ACTIVE = 3;
 const RECAP_SIZE = 2;
-const REVIEW_SIZE = 3;
 
 export class UserError extends Error {
   constructor(message, status = 400) { super(message); this.status = status; }
@@ -22,36 +23,67 @@ function present(row, { reveal }) {
 const QUESTION = `select q.*, a.correct, a.last_correct, a.saved, a.reviewed_on
   from questions q left join answers a on a.question_id = q.id and a.user_id = $1`;
 
+const LESSON_DAYS = '(select max(day) from questions where track_id = t.id and not generated)';
+
+/** The new questions of a day. After the written lessons, practice is made the first time someone reaches the day, so there is no last day. */
+async function questionsOn(db, userId, trackId, day, lessonDays) {
+  const load = async () => (await db.query(`${QUESTION} where q.track_id = $2 and q.day = $3 order by q.slot`, [userId, trackId, day])).rows;
+  const rows = await load();
+  if (rows.length || day <= lessonDays) return rows;
+  const made = practiceFor(trackId, day).map((q) => ({ id: q.id, level: q.level, slot: q.slot, title: q.title, body: q.body }));
+  await db.query(
+    `insert into questions (id, track_id, level, day, slot, title, body, generated)
+     select r.id, $1, r.level, $2, r.slot, r.title, r.body, true
+     from jsonb_to_recordset($3::jsonb) as r(id text, level text, slot int, title text, body jsonb)
+     on conflict (id) do update set day = excluded.day, slot = excluded.slot`, [trackId, day, JSON.stringify(made)]);
+  return load();
+}
+
+/** One earlier question to go with a practice day: wrong answers first, then the one not seen for longest. Once one is revised today, it stays the pick. */
+async function revisionFor(db, userId, trackId, day, today) {
+  const { rows: [q] } = await db.query(
+    `${QUESTION} where q.track_id = $2 and a.user_id is not null and q.day is distinct from $3
+     order by (a.reviewed_on >= $4::date) desc, a.last_correct, a.reviewed_on, q.day, q.slot limit 1`, [userId, trackId, day, today]);
+  return q;
+}
+
 export async function getStreak(db, userId, today) {
   const { rows } = await db.query('select day from active_days where user_id = $1 order by day', [userId]);
   const days = rows.map((r) => r.day);
   return { ...streaks(days, today), days };
 }
 
+/** The first subject of the learner's goal that they have not started. */
+async function nextSubject(db, user) {
+  const role = roleById(user.goal);
+  if (!role) return null;
+  const { rows: [t] } = await db.query(
+    `select t.id, t.name from tracks t where t.id = any($2)
+       and not exists (select 1 from enrollments where user_id = $1 and track_id = t.id)
+     order by array_position($2, t.id) limit 1`, [user.id, role.subjects]);
+  return t ? { ...t, goal: role.name } : null;
+}
+
 export async function getToday(db, user, today) {
   const { rows: tracks } = await db.query(
     `select e.track_id as id, t.name, e.current_day, e.last_done_on,
-            (select max(day) from questions where track_id = t.id) as total_days
+            ${LESSON_DAYS} as lesson_days
      from enrollments e join tracks t on t.id = e.track_id
      where e.user_id = $1 and e.active order by e.joined_at`, [user.id]);
   const streak = await getStreak(db, user.id, today);
 
   const sets = await Promise.all(tracks.map(async (t) => {
     const doneToday = t.last_done_on !== null && t.last_done_on >= today;
-    const finished = t.current_day > t.total_days;
     // Finished today: keep showing the set that was just completed.
-    const day = doneToday ? Math.min(t.current_day - 1, t.total_days) : t.current_day;
-    const { rows } = finished
-      ? await db.query(`${QUESTION} where q.track_id = $2 and a.user_id is not null
-          order by (a.reviewed_on = $3::date) desc, a.last_correct, a.reviewed_on, q.day, q.slot limit ${REVIEW_SIZE}`,
-          [user.id, t.id, today])
-      : await db.query(`${QUESTION} where q.track_id = $2 and q.day = $3 order by q.slot`, [user.id, t.id, day]);
+    const day = doneToday ? t.current_day - 1 : t.current_day;
+    const fresh = await questionsOn(db, user.id, t.id, day, t.lesson_days);
+    const revise = day > t.lesson_days ? await revisionFor(db, user.id, t.id, day, today) : null;
     return {
-      id: t.id, name: t.name, day, totalDays: t.total_days, mode: finished ? 'review' : 'learn', doneToday,
-      questions: rows.map((q) => ({
-        id: q.id, title: q.title, level: q.level,
-        done: finished ? q.reviewed_on === today : q.correct !== null,
-      })),
+      id: t.id, name: t.name, day, doneToday,
+      questions: [
+        ...fresh.map((q) => ({ id: q.id, title: q.title, level: q.level, done: q.correct !== null })),
+        ...(revise ? [{ id: revise.id, title: revise.title, level: revise.level, done: doneToday || revise.reviewed_on >= today, revise: true }] : []),
+      ],
     };
   }));
 
@@ -63,7 +95,8 @@ export async function getToday(db, user, today) {
        order by a.answered_on desc, q.day desc, q.slot desc limit ${RECAP_SIZE}`, [user.id, tracks.map((t) => t.id)]);
     recap = rows.filter((q) => q.reviewed_on !== today).map((q) => ({ id: q.id, title: q.title, level: q.level }));
   }
-  return { today, streak, sets, daysAway: Math.max(0, away), recap };
+  const next = sets.length && sets.length < MAX_ACTIVE ? await nextSubject(db, user) : null;
+  return { today, streak, sets, daysAway: Math.max(0, away), recap, next };
 }
 
 async function loadOpenQuestion(db, userId, id, today, lock = '') {
@@ -98,25 +131,17 @@ export async function answer(pool, user, id, choice, today) {
       [user.id, id, correct, today]);
 
     let setDone = false;
-    const { rows: [{ total }] } = await db.query('select max(day) as total from questions where track_id = $1', [q.track_id]);
-    const openSet = !(e.last_done_on && e.last_done_on >= today);
-    if (openSet && e.current_day > total) {
-      const { rows: [{ n }] } = await db.query(
-        `select count(*)::int as n from answers a join questions q on q.id = a.question_id
-         where a.user_id = $1 and q.track_id = $2 and a.reviewed_on = $3`, [user.id, q.track_id, today]);
-      setDone = n >= REVIEW_SIZE;
-    } else if (openSet && q.day === e.current_day && !seen) {
-      const { rows: [{ left }] } = await db.query(
-        `select count(*)::int as left from questions q
-         where q.track_id = $2 and q.day = $3
-           and not exists (select 1 from answers a where a.user_id = $1 and a.question_id = q.id)`,
-        [user.id, q.track_id, e.current_day]);
-      setDone = left === 0;
+    if (!(e.last_done_on && e.last_done_on >= today)) {
+      const { rows: [{ days }] } = await db.query(`select ${LESSON_DAYS} as days from tracks t where t.id = $1`, [q.track_id]);
+      const fresh = await questionsOn(db, user.id, q.track_id, e.current_day, days);
+      setDone = fresh.every((x) => x.correct !== null);
+      if (setDone && e.current_day > days) {
+        const revise = await revisionFor(db, user.id, q.track_id, e.current_day, today);
+        setDone = !revise || revise.reviewed_on >= today;
+      }
     }
     if (setDone) {
-      await db.query(
-        `update enrollments set last_done_on = $3, current_day = case when current_day > $4 then current_day else current_day + 1 end
-         where user_id = $1 and track_id = $2`, [user.id, q.track_id, today, total]);
+      await db.query('update enrollments set last_done_on = $3, current_day = current_day + 1 where user_id = $1 and track_id = $2', [user.id, q.track_id, today]);
       await db.query('insert into active_days (user_id, day) values ($1, $2) on conflict do nothing', [user.id, today]);
     }
     return { correct, answer: check.answer, why: check.why, setDone, streak: await getStreak(db, user.id, today) };
@@ -126,8 +151,7 @@ export async function answer(pool, user, id, choice, today) {
 export async function listTracks(db, userId) {
   const { rows } = await db.query(
     `select t.id, t.name, t.field, t.blurb, t.start_note as "startNote", t.resources,
-       (select max(day) from questions where track_id = t.id) as "totalDays",
-       (select count(*)::int from questions where track_id = t.id and day is not null) as "totalQuestions",
+       ${LESSON_DAYS} as "lessonDays",
        e.active, e.current_day as "currentDay"
      from tracks t left join enrollments e on e.track_id = t.id and e.user_id = $1 order by t.position`, [userId ?? null]);
   return rows;
@@ -170,6 +194,7 @@ export async function mergeGuest(db, guestId, userId) {
        on conflict do nothing`, [guestId, userId, trackId]);
   }
   await db.query('insert into active_days (user_id, day) select $2, day from active_days where user_id = $1 on conflict do nothing', [guestId, userId]);
+  await db.query('update users u set goal = coalesce(u.goal, g.goal) from users g where u.id = $2 and g.id = $1', [guestId, userId]);
   await db.query('update reports set user_id = $2 where user_id = $1', [guestId, userId]);
   await db.query('delete from users where id = $1 and email is null', [guestId]);
 }
