@@ -91,8 +91,9 @@ const Layers = ({ v }) => (
 );
 
 function Node({ node }) {
-  const [label, children = []] = Array.isArray(node) ? node : [node];
-  return <li><span>{label}</span>{children.length > 0 && <ul>{children.map((c, i) => <Node key={i} node={c} />)}</ul>}</li>;
+  const [label, ...rest] = [node].flat();
+  const note = rest.find((x) => typeof x === 'string'), children = rest.find(Array.isArray) ?? [];
+  return <li><span>{label}{note && <small>{note}</small>}</span>{children.length > 0 && <ul>{children.map((c, i) => <Node key={i} node={c} />)}</ul>}</li>;
 }
 const Tree = ({ v }) => <ul className="v-tree"><Node node={v.r} /></ul>;
 

@@ -237,7 +237,7 @@ print(next_hop("10.1.5.9"), next_hop("10.1.9.9"), next_hop("8.8.8.8"))`, 'Pune D
       'With VLANs: the switch acts as if it were several separate switches.',
       ['Each socket belongs to a VLAN number. Between two switches, a tag with this number travels along, on a so-called trunk.',
        'To get from one VLAN to another, data must pass a router or firewall. There you write the rules: guests may go to the internet, but not to accounting.'],
-      tree(['One switch', ['VLAN 10: accounting', ['PC 1', 'PC 2']], ['VLAN 20: guests', ['Phone', 'Laptop']]]),
+      tree(['One switch', [['VLAN 10: accounting', ['PC 1', 'PC 2']], ['VLAN 20: guests', ['Phone', 'Laptop']]]]),
       ['A guest in VLAN 20 wants to reach a PC in VLAN 10. What does the data have to pass?', 'A router or firewall', 'Only the switch', 'A longer cable', 'Different VLANs are different networks.']),
     Q('ttl-cache', 'You change an A record, but some users still land on the old server. Why?',
       'Their resolver remembers the old answer until its time is over. This time is the TTL of the record.',

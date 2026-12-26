@@ -10,6 +10,6 @@ export const bars = (d, u, cap) => ({ t: 'bars', d, u, cap });    // [['label', 
 export const cells = (r, cap) => ({ t: 'cells', r, cap });        // [['row label', [cells], [highlighted]]]
 export const heat = (x, y, v, cap) => ({ t: 'heat', x, y, v, cap }); // v: rows of 0..1
 export const layers = (s, cap) => ({ t: 'layers', s, cap });      // top to bottom: [['name', 'note']]
-export const tree = (r, cap) => ({ t: 'tree', r, cap });          // ['root', ['leaf', ['branch', [...]]]]
+export const tree = (r, cap) => ({ t: 'tree', r, cap });          // 'name' | ['name', 'note'] | ['name', [parts]] | ['name', 'note', [parts]]
 export const plot = (x, y, s, cap) => ({ t: 'plot', x, y, s, cap }); // s: [['name', [y values]]]
 export const steps = (s, cap) => ({ t: 'steps', s, cap });        // [['line or stage', 'what happens', 'state']]

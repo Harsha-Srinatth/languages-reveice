@@ -185,6 +185,7 @@ code { font: 500 .875em var(--mono); background: var(--tint); padding: .1em .3em
 .v-tree, .v-tree ul { line-height: 1.35; }
 .v-tree span { display: inline-block; background: var(--tint); border: 1.5px solid var(--wall-deep); padding: .35rem .75rem; margin: .22rem 0; overflow-wrap: anywhere; }
 .v-tree > li > span { font-weight: 700; background: #fff6d9; border-color: #e8cf86; }
+.v-tree small { display: block; color: var(--ink-soft); font-size: .92em; font-weight: 500; }
 .v-tree ul { margin-left: .9rem; }
 .v-tree ul > li { position: relative; padding-left: 1.4rem; }
 .v-tree ul > li::before { content: ''; position: absolute; left: 0; top: 0; width: 1.1rem; height: 1.25rem; border: solid var(--ink-soft); border-width: 0 0 1.5px 1.5px; }

@@ -6,6 +6,13 @@ import { findRoles, popular, roles } from '../server/content/roles.js';
 import { practice, practiceFor, questionsFrom } from '../server/content/practice/index.js';
 
 const KINDS = ['flow', 'loop', 'vs', 'table', 'bars', 'cells', 'heat', 'layers', 'tree', 'plot', 'steps'];
+// 'name', ['name', 'note'], ['name', [parts]] or ['name', 'note', [parts]]. Anything else is not drawn.
+function isTree(n) {
+  if (typeof n === 'string') return n !== '';
+  const [name, ...rest] = n, parts = rest.at(-1);
+  return typeof name === 'string' && name !== '' && rest.length > 0 && rest.length < 3 && (rest.length === 1 || typeof rest[0] === 'string')
+    && (typeof parts === 'string' ? rest.length === 1 : parts.every(isTree));
+}
 
 /** Holds for written and practice questions alike. */
 function complete(q, at) {
@@ -15,6 +22,7 @@ function complete(q, at) {
   assert.equal(q.k.length, 5, `${at} check needs: question, right, two wrong, why`);
   assert.equal(new Set(q.k.slice(1, 4)).size, 3, `${at} options must differ`);
   if (q.v.t === 'table') for (const r of q.v.r) assert.equal(r.length, q.v.h.length, `${at} table row width`);
+  if (q.v.t === 'tree') assert.ok(isTree(q.v.r), `${at} tree has the wrong form`);
   if (q.v.t === 'plot') for (const [, ys] of q.v.s) assert.equal(ys.length, q.v.s[0][1].length, `${at} plot lengths`);
   if (q.v.t === 'heat') { assert.equal(q.v.v.length, q.v.y.length, at); for (const r of q.v.v) assert.equal(r.length, q.v.x.length, at); }
   for (const p of [...q.e, q.a, q.k[4]]) assert.equal((p.match(/`/g) ?? []).length % 2, 0, `${at} has an unclosed code mark`);
